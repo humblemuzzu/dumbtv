@@ -1,0 +1,28 @@
+id: fireos-amazon-aftma08c15-rs8186
+title: "Amazon AFTMA08C15"
+contributors:
+  - ocruze
+platform: fireos
+status: tested
+tested_on: "RS8186.3977N"
+models: []
+adb:
+  port: 5555
+  transport: wifi
+developer_mode: >-
+  Settings > My Fire TV > About > click the device name 7 times, then My Fire TV > Developer Options > ADB debugging: ON
+ip_location: "Settings > Network > (your network) > Network status > Advanced. About > Network shows the filter's VPN address (10.0.2.15) while it runs"
+prompts: []
+data:
+  packages: data/fireos/packages.txt
+  protected: data/fireos/protected.txt
+  never_disable: data/fireos/never-disable.txt
+  user_apps: data/fireos/user-apps.txt
+quirks:
+  - "The DNS step ended at the manual step: the backup service was off and the script couldn't reach the app's config editor."
+  - "personalDNSfilter only saves its list table when \"Configure filter update\" is unticked. Pressing HOME or rebooting loses the edits."
+  - "Updating personalDNSfilter yourself past the pinned version makes the next run's install fail as a downgrade; uninstalling the app and re-running wipes the in-app setup, so the manual step has to be redone."
+notes: "android 11, kernel 5.10.43-android12-9-gbc545f36ef3a"
+verify:
+  blocked: data/blocklists/verify-blocked.txt
+  allowed: data/blocklists/verify-allowed.txt
