@@ -11,7 +11,7 @@ adb:
   transport: wifi
 developer_mode: >-
   Settings > My Fire TV > About > click the device name 7 times, then My Fire TV > Developer Options > ADB debugging: ON
-ip_location: "Settings > Network > (your network) > Network status > Advanced. About > Network shows the filter's VPN address (10.0.2.15) while it runs"
+ip_location: "Settings > Network > (your network) > Network status > Advanced. About > Network shows the filter's VPN address, not the home one, while the filter runs"
 prompts: []
 data:
   packages: data/fireos/packages.txt
