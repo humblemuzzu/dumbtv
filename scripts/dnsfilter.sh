@@ -85,10 +85,16 @@ fi
 
 step "app"
 app_version() { dev "dumpsys package $PKG" | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1; }
-if [[ $DRY_RUN == 0 && $(app_version) == "$APK_VERSION" ]]; then
+have=""
+[[ $DRY_RUN == 0 ]] && have=$(app_version)
+if [[ $DRY_RUN == 0 && $have == "$APK_VERSION" ]]; then
   # Reinstalling replaces the running always-on VPN, which drops a network adb session
   # mid-install. The pinned version is already there, so there is nothing to gain.
   note "personalDNSfilter $APK_VERSION already installed"
+elif [[ $DRY_RUN == 0 && -n $have && $have -gt $APK_VERSION ]]; then
+  # adb refuses a downgrade, and getting round that means uninstalling, which wipes the
+  # app's own setup. A newer build the owner installed stays (#238).
+  note "personalDNSfilter $have is newer than the pinned $APK_VERSION; keeping it"
 elif [[ $DRY_RUN == 0 ]]; then
   fetch "$APK" "$APK_URL" || die "could not download $APK_URL"
   if command -v sha256sum >/dev/null; then got=$(sha256sum "$APK" | awk '{print $1}')

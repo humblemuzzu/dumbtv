@@ -38,7 +38,7 @@ cp "$FAKE_CURL_DIR/${1##*/}" "$out"
 
 
 class RouteTest(unittest.TestCase):
-    def run_filter(self, props, sdk=28, conf="", feed=FEED):
+    def run_filter(self, props, sdk=28, conf="", feed=FEED, version=1506103):
         """Runs dnsfilter.sh; returns the result and the dnsfilter.conf it pushed, if any."""
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
@@ -53,7 +53,7 @@ class RouteTest(unittest.TestCase):
             state = tmp / "state.json"
             state.write_text(json.dumps({
                 "packages": {"dnsfilter.android": {"system": False, "enabled": True}},
-                "versions": {"dnsfilter.android": 1506103},
+                "versions": {"dnsfilter.android": version},
                 "routes": f"default via {GATEWAY} dev wlan0 table 1003 proto static",
                 "props": props,
                 "sdk": sdk,
@@ -100,6 +100,14 @@ class RouteTest(unittest.TestCase):
         self.assertIn("does not look right", result.stderr)
         self.assertIsNone(conf)
         self.assertEqual(self.touched, [])
+
+    def test_a_newer_app_the_owner_installed_is_kept(self):
+        # adb refuses the downgrade, and uninstalling would wipe the app's own setup (#238).
+        result, conf = self.run_filter({"net.dns1": GATEWAY}, version=1506200)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("1506200 is newer than the pinned 1506103; keeping it", result.stderr)
+        self.assertIsNotNone(conf)
+        self.assertNotIn("checksum ok", result.stderr)
 
     def test_ipv6_and_extra_dns_servers_go_inside_the_tunnel(self):
         # A router that hands out an IPv6 resolver by router advertisement, plus a public
