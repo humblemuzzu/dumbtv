@@ -83,6 +83,51 @@ quirks:
     ("Could not resolve activityInfo" in logcat). Settings stays reachable from
     dumbtv home (Up from the top row).
   - >-
+    The remote is the RCI079. Android names it "RCI078/079", Bluetooth
+    1d5a:c080, key layout /vendor/usr/keylayout/Vendor_1d5a_Product_c080.kl
+    (not readable without root). It shows up as two input devices,
+    "RCI078/079 Keyboard" and "RCI078/079 Consumer Control", whose
+    /dev/input/eventN numbers changed after the remote reconnected, so match
+    it by name or vendor:product. Each button below was pressed in turn and
+    matched to the numbered diagram in the GP520 user manual (page 21) with
+    getevent -lt and logcat. These are observations for this remote and
+    firmware. Button: HID usage, kernel key, Android key where a handler logged
+    it, and what it did.
+    (1) Power: 0x0C0030, KEY_POWER, standby.
+    (2) Profiles: 0x0C019C, KEY_LOGOFF; the SDMC service logs it, nothing
+    visible.
+    (3) Arrows: 0x0C0042 to 0x0C0045, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT.
+    (4) OK: 0x0C0041, KEY_SELECT.
+    (5) Back: 0x0C0224, KEY_BACK.
+    (6) Zoom in: 0x07006C, KEY_F17, ZOOM_IN (168); opens com.sdmc.kt's zoom
+    screen.
+    (7) Zoom out: 0x07006D, KEY_F18, ZOOM_OUT (169).
+    (8) YouTube: 0x0C0007, KEY_UNKNOWN; MediaTek's hotkey service opens
+    YouTube.
+    (9) Prime Video: 0x07003E, KEY_F5; the hotkey service starts
+    com.amazon.amazonvideo.livingroom.AMAZON_BUTTON, which opens Prime Video;
+    with the app missing or disabled, nothing appears.
+    (11) Source: 0x070041, KEY_F8, TV_INPUT (178); the tvcenter inputs panel.
+    (12) Dashboard: 0x07006E, KEY_F19; the hotkey service asks for
+    TOGGLE_NOTIFICATION_HANDLER_PANEL, which needs launcherx (see above).
+    (13) Voice search: 0x0C0221, KEY_SEARCH; WEB_SEARCH to katniss.
+    (14) TV home: 0x0C0223, KEY_HOMEPAGE, HOME.
+    (15) HDMI source: 0x0C008D, KEY_PROGRAM, TV (170); back to the HDMI
+    input.
+    (16, 17) Volume up and down: 0x0C00E9 and 0x0C00EA, KEY_VOLUMEUP and
+    KEY_VOLUMEDOWN; volume up and down.
+    (18) Screen adjustment: 0x07006F, KEY_F20, BUTTON_9 (196); auto focus
+    and keystone.
+    (19) Netflix: 0x0C0008, KEY_UNKNOWN, logged as 265 (STEM_1) by MediaTek's
+    NetflixKeyReceiver; opens Netflix.
+    (20) Projector Assistant: 0x070042, KEY_F9, BUTTON_8 (195). A short press
+    opens com.benq.support_center, or its Play Store page when that app is
+    not installed; a long press switches to audio-only mode.
+    (10) is the microphone hole and LED, not a button. Global keys
+    (dumpsys window) send BUTTON_3, BUTTON_6, BUTTON_7, FOCUS and SETTINGS to
+    com.mediatek.tv.service, BUTTON_4 to its NetflixKeyReceiver, TV and
+    TV_INPUT to tvcenter, and GUIDE and NOTIFICATION to launcherx.
+  - >-
     pm disable-user on com.google.android.katniss does not hold. Pressing Input
     when com.mediatek.wwtv.tvcenter is not running cold-starts it, and within
     about 1 s katniss is enabled=1 (explicitly enabled, not reset) and running
