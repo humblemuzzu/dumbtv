@@ -167,6 +167,7 @@ every model with its menu paths and quirks.
 | Device | Fire OS | Status | Tested by |
 |---|---|---|---|
 | [Fire TV Stick 4K, 1st gen (AFTMM)](catalog/devices/fireos-amazon-aftmm.yaml) | 6.7 | tested | [@niz-coder](https://github.com/niz-coder), [@JonnyTech](https://github.com/JonnyTech) |
+| [Fire TV Stick 4K, 1st gen (AFTMM), NS6711](catalog/devices/fireos-amazon-aftmm-ns6711.yaml) | 6.7 | tested | [@chz007](https://github.com/chz007) |
 | [Insignia Fire TV Edition (AFTEAMR311)](catalog/devices/fireos-insignia-afteamr311.yaml) | 6.7 | tested | [@gtalusan](https://github.com/gtalusan) |
 | [Toshiba 50LF621U19, 55LF711U20 Fire TV Edition (AFTKMST12)](catalog/devices/fireos-toshiba-aftkmst12.yaml) | 6.7 | tested | [@ryanlucht](https://github.com/ryanlucht), [@zekesax](https://github.com/zekesax) |
 | [Insignia NS-43DF710NA19 Fire TV Edition (AFTJMST12)](catalog/devices/fireos-insignia-aftjmst12.yaml) | 6.7 | tested | [@Muffy0906](https://github.com/Muffy0906) |
@@ -184,15 +185,17 @@ every model with its menu paths and quirks.
 | [Hisense 55QD65NF (AFTHA004)](catalog/devices/fireos-hisense-aftha004.yaml) | 7.7 | tested | [@stedrow](https://github.com/stedrow) |
 | [Toshiba Fire TV Edition (AFTHA004)](catalog/devices/fireos-toshiba-aftha004.yaml) | 7.7 | tested | [@jonhay](https://github.com/jonhay) |
 | [Insignia Fire TV (AFTDCT31), PS7704.5024N](catalog/devices/fireos-insignia-aftdct31-ps7704.yaml) | 7.7 | tested | [@jonhay](https://github.com/jonhay) |
-| [Fire TV Stick HD 2024 (AFTSS), PS7717.5746N](catalog/devices/fireos-amazon-aftss-ps7717.yaml) | 7.7 | tested | [@GerritD](https://github.com/GerritD) |
+| [Fire TV Stick HD 2024 (AFTSS), PS7717.5746N](catalog/devices/fireos-amazon-aftss-ps7717.yaml) | 7.7 | tested | [@GerritD](https://github.com/GerritD), [@cheanrod](https://github.com/cheanrod) |
 | [JVC LT-55CF890 Fire TV Edition (AFTSO001)](catalog/devices/fireos-jvc-aftso001.yaml) | 7.7 | tested | [@scantillion](https://github.com/scantillion) |
 | [Fire TV 4-Series 43" (AFTTI43)](catalog/devices/fireos-amazon-aftti43.yaml) | 7.7 | tested | [@ScottDavidCA](https://github.com/ScottDavidCA), [@dleslie](https://github.com/dleslie) |
 | [TCL Fire TV (AFTSHN02)](catalog/devices/fireos-tcl-aftshn02.yaml) | 7.7 | tested | [@scaongithub](https://github.com/scaongithub) |
 | [Fire TV Stick, 3rd gen (AFTSSS)](catalog/devices/fireos-amazon-aftsss.yaml) | 7.7 | tested | [@B3NR1S](https://github.com/B3NR1S), [@jgcoronado](https://github.com/jgcoronado), [@Zarafos](https://github.com/Zarafos) |
+| [Fire TV Stick, 3rd gen (AFTSSS), PS7718.5828N](catalog/devices/fireos-amazon-aftsss-ps7718.yaml) | 7.7 | tested | [@chz007](https://github.com/chz007) |
 | [Hisense Fire TV (AFTHA001), PS7717.5746N](catalog/devices/fireos-hisense-aftha001-ps7717.yaml) | 7.7 | tested | [@mrbell321](https://github.com/mrbell321) |
 | [Ember 55, Fire TV Omni Mini-LED (AFTOMNA003)](catalog/devices/fireos-amazon-aftomna003.yaml) | 8.0 | tested | [@zaco-tm](https://github.com/zaco-tm) |
 | [Fire TV Stick 4K Max, 2nd gen (AFTKRT)](catalog/devices/fireos-amazon-aftkrt.yaml) | 8.1 | tested | [@gerardo-galvez-hl](https://github.com/gerardo-galvez-hl), [@derkstample](https://github.com/derkstample), [@aboubakrine](https://github.com/aboubakrine), [@s-razaq](https://github.com/s-razaq), [@OrionGarcia20](https://github.com/OrionGarcia20), [@owenwortmannrecipe](https://github.com/owenwortmannrecipe) |
 | [Fire TV Stick 4K Plus (AFTMA08C15)](catalog/devices/fireos-amazon-aftma08c15.yaml) | 8.1 | tested | [@edrmundy](https://github.com/edrmundy) |
+| [Fire TV Stick 4K Plus (AFTMA08C15), RS8186.3977N](catalog/devices/fireos-amazon-aftma08c15-rs8186.yaml) | 8.1 | tested | [@ocruze](https://github.com/ocruze) |
 | [Fire TV Edition television (AFTOLCBC82)](catalog/devices/fireos-amazon-aftolcbc82.yaml) | 8.1 | tested | [@koconnorgit](https://github.com/koconnorgit), [@iotemylabs](https://github.com/iotemylabs), [@gmckeever](https://github.com/gmckeever) |
 | [Fire TV smart TV (AFTHY7ABBA)](catalog/devices/fireos-amazon-afthy7abba.yaml) | 8.1 | tested | [@bring-nirachornkul](https://github.com/bring-nirachornkul) |
 | [Fire TV Stick 4K, 2nd gen (AFTKM), RS8185](catalog/devices/fireos-amazon-aftkm-rs8185.yaml) | 8.1 | tested | [@Rouchekoff](https://github.com/Rouchekoff) |
@@ -212,8 +215,11 @@ every model with its menu paths and quirks.
 | [Fire TV Stick 4K, 2nd gen (AFTKM)](catalog/devices/fireos-amazon-aftkm.yaml) | 8.1 | partial | [@gleesonb](https://github.com/gleesonb), [@humblemuzzu](https://github.com/humblemuzzu) |
 | [Insignia 50" F50 (AFTHY7ABBA)](catalog/devices/fireos-insignia-afthy7abba.yaml) | 8.1 | partial | [@dave137-beep](https://github.com/dave137-beep) |
 | [Fire TV 4-Series 55" EU (AFTNA67200)](catalog/devices/fireos-amazon-aftna67200.yaml) | 8.1 | partial | [@Chartmann96](https://github.com/Chartmann96) |
+| [TCL 50PF650K Freely Fire TV (AFTMA475B1), RS8185](catalog/devices/fireos-tcl-aftma475b1-rs8185.yaml) | 8.1 | partial | [@agentcragg](https://github.com/agentcragg) |
 | [Hisense 58U6HF Fire TV (AFTHA001), PS7715.5585N](catalog/devices/fireos-hisense-aftha001-ps7715.yaml) | 7.7 | untested | [@w3dd1e](https://github.com/w3dd1e) |
 | [Amazon Fire TV Omni QLED (AFTKADE001)](catalog/devices/fireos-amazon-aftkade001.yaml) | 7.7 | untested | [@Garfonso](https://github.com/Garfonso) |
+| [Hisense U65 Pro (AFTCIBFBD1), RS8180](catalog/devices/fireos-hisense-aftcibfbd1-rs8180.yaml) | 8.1 | untested | [@bennytheshap](https://github.com/bennytheshap) |
+| [Panasonic Z80A Fire TV built-in: ADB not reachable on 8.1.8.5](catalog/devices/fireos-panasonic-tx-55z80aez.yaml) | 8.1 | untested | [@alessio-sorrentino](https://github.com/alessio-sorrentino) |
 
 Android TV and Google TV reports, run by hand from the lists in
 `data/androidtv/`:
@@ -409,7 +415,13 @@ the devices above because of you.
 [@owenwortmannrecipe](https://github.com/owenwortmannrecipe),
 [@VladislavEkimtcov](https://github.com/VladislavEkimtcov),
 [@scantillion](https://github.com/scantillion),
-[@jjwright8](https://github.com/jjwright8)
+[@jjwright8](https://github.com/jjwright8),
+[@andrealo20](https://github.com/andrealo20),
+[@chz007](https://github.com/chz007),
+[@cheanrod](https://github.com/cheanrod),
+[@ocruze](https://github.com/ocruze),
+[@agentcragg](https://github.com/agentcragg),
+[@bennytheshap](https://github.com/bennytheshap)
 
 **Bug reports:**
 [@gleesonb](https://github.com/gleesonb),
@@ -431,7 +443,8 @@ the devices above because of you.
 [@githububub](https://github.com/githububub),
 [@FerrisYJ](https://github.com/FerrisYJ),
 [@martinodini](https://github.com/martinodini),
-[@alessio-sorrentino](https://github.com/alessio-sorrentino)
+[@alessio-sorrentino](https://github.com/alessio-sorrentino),
+[@Litroscom](https://github.com/Litroscom)
 
 And to the projects dumbtv stands on:
 [personalDNSfilter](https://github.com/IngoZenz/personaldnsfilter) by Ingo Zenz,

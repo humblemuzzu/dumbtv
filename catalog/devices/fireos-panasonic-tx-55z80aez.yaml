@@ -1,0 +1,33 @@
+id: fireos-panasonic-tx-55z80aez
+title: "Panasonic Z80A Fire TV built-in (TX-55Z80AEZ): ADB cannot be reached on 8.1.8.5"
+contributors:
+  - alessio-sorrentino
+platform: fireos
+status: untested
+tested_on: "Fire OS 8.1.8.5 (RS8185/3887), and the 8.1.8.5 build before it"
+models:
+  - "Panasonic_TV-5SZ80AEZ (About shows this, not an AFT code)"
+  - "Panasonic TX-55Z80AEZ (2024 OLED)"
+adb:
+  port: 5555
+  transport: wifi
+developer_mode: >-
+  Settings > Devices & Software > About > click the TV's name 7 times, then Devices & Software > Developer options > ADB debugging: ON
+ip_location: "Settings > Devices & Software > About > Network"
+prompts:
+  - name: "Allow wireless debugging on this network?"
+    blocks_automation: true
+    fix: "tick Always allow on this network and press Allow; ADB still could not be reached afterwards"
+data:
+  packages: data/fireos/packages.txt
+  protected: data/fireos/protected.txt
+  never_disable: data/fireos/never-disable.txt
+  user_apps: data/fireos/user-apps.txt
+known_limits:
+  - "Over Wi-Fi the TV advertises _adb._tcp on 5555 and _adb-tls-connect._tcp on a random port, answers ping, and drops every TCP connection without a reply: 5555, the TLS port and AirPlay's 7000 alike. A packet capture shows the SYNs reach the TV. Same from a phone, same after a factory reset, so nothing from this side gets in"
+  - "Its Fire TV hostname resolved to IPv4 only, so an IPv6 link-local connection could not be tried. Ethernet is not tested yet"
+quirks: []
+notes: "Not set up: dumbtv never reached the TV. Reported in issue #219. A Panasonic W95 (AFTLAS01) on 8.1.8.0 accepted ADB (fireos-panasonic-aftlas01)."
+verify:
+  blocked: data/blocklists/verify-blocked.txt
+  allowed: data/blocklists/verify-allowed.txt
