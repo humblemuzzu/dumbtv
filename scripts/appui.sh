@@ -25,8 +25,9 @@ ui_node() { ui_nodes | grep -m1 "resource-id=\"[^\"]*:id/$1\""; }
 ui_checked() { [[ $(ui_node "$1") == *'checked="true"'* ]]; }
 
 # ID's line in the front activity's own view dump; empty for a view in a dialog, which that dump
-# leaves out. The second flag group starts ".F" when the view has focus.
-activity_view() { dev dumpsys activity top | grep -m1 ":id/$1}"; }
+# leaves out. The second flag group starts ".F" when the view has focus. Android 11 ends the line
+# with the view's autofill id ("app:id/startBtn aid=1073741847}"), Android 9 does not.
+activity_view() { dev dumpsys activity top | grep -m1 -E ":id/$1( aid=[0-9]+)?\}"; }
 
 # ui_focus ID: presses TAB until ID has focus. A screen's focus order is a loop, so 40 presses
 # visit every view of any screen this is used on. Keys are only pressed after a good read.

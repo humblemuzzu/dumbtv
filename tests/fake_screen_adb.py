@@ -8,7 +8,8 @@ dumps fail, as they do while an app is busy. `dumpsys backup` answers BACKUP_FIR
 `dumpsys activity top` lists the views too, unless DIALOG=1 puts them in a dialog, which
 that dump leaves out. STEAL_TO names the view personalDNSfilter moves the focus to when it
 logs a line: a uiautomator dump rebinds dumbtv home's Guard, which wakes the filter, so the
-next key after a dump starts from that view, until advancedConfigCheck is ticked."""
+next key after a dump starts from that view, until advancedConfigCheck is ticked. AID=1
+prints the view dump as Android 11 does, with each view's autofill id after its own."""
 import json
 import os
 import sys
@@ -31,8 +32,9 @@ elif cmd == 'dumpsys activity top':
     if os.environ.get('DIALOG') != '1':
         for i, v in enumerate(views):
             focused = 'F' if i == state['focus'] else '.'
+            aid = f' aid=107374182{i}' if os.environ.get('AID') == '1' else ''
             print(f'      android.widget.CheckBox{{4eab59{i} VFED..C.. .{focused}...... 30,4-399,87 '
-                  f'#7f05000{i} app:id/{v}}}')
+                  f'#7f05000{i} app:id/{v}{aid}}}')
 elif cmd.startswith('uiautomator dump'):
     state['dumps'] += 1
     state['steal'] = bool(os.environ.get('STEAL_TO')) and 'advancedConfigCheck' not in state['checked']

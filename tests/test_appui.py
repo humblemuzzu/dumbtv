@@ -13,12 +13,12 @@ VIEWS = 'dnsField advancedConfigCheck enableAddFilter startBtn logOutput'
 
 
 def run(script, views=VIEWS, backup='Backup Manager is enabled / provisioned / not pending init',
-        failed_dumps=0, checked='', dialog=False, steal_to=''):
+        failed_dumps=0, checked='', dialog=False, steal_to='', aid=False):
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, ADB=str(ROOT / 'tests' / 'fake_screen_adb.py'), SERIAL='test-tv',
                    FAKE_DIR=tmp, VIEWS=views, BACKUP_FIRST_LINE=backup,
                    FAILED_DUMPS=str(failed_dumps), CHECKED=checked,
-                   DIALOG='1' if dialog else '0', STEAL_TO=steal_to)
+                   DIALOG='1' if dialog else '0', STEAL_TO=steal_to, AID='1' if aid else '0')
         result = subprocess.run(
             ['bash', '-c', 'set -uo pipefail; source scripts/lib.sh; source scripts/appdata.sh; '
              'source scripts/appui.sh; ' + script + '; echo "rc=$?"'],
@@ -60,6 +60,15 @@ class FocusTest(unittest.TestCase):
 
     def test_focus_is_read_without_uiautomator_when_the_activity_shows_the_view(self):
         _, log = run('ui_focus startBtn')
+        self.assertFalse(any(line.startswith('uiautomator') for line in log))
+
+    def test_android_11s_view_dump_is_read_too(self):
+        # Fire OS 8 ends each view with its autofill id ("app:id/startBtn aid=1073741847}"); missed,
+        # every focus check went to uiautomator, and the log took the focus back (#225, #238).
+        out, log = run('ui_tick advancedConfigCheck', steal_to='logOutput', aid=True)
+        self.assertIn('rc=0', out)
+        self.assertLess(log.count('input keyevent KEYCODE_TAB'), 40)
+        _, log = run('ui_focus startBtn', aid=True)
         self.assertFalse(any(line.startswith('uiautomator') for line in log))
 
     def test_an_unreadable_screen_presses_nothing(self):
