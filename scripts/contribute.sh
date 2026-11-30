@@ -133,6 +133,8 @@ if [[ -e $ROOT/catalog/devices/$ID.yaml ]]; then
   if [[ $id_given == 0 && -n $build && $build != unknown && ! -e $ROOT/catalog/devices/$ID-$build.yaml ]]; then
     note "catalog/devices/$ID.yaml exists already; this report goes in $ID-$build.yaml"
     ID=$ID-$build
+  elif [[ $id_given == 0 && -n $build && $build != unknown ]]; then
+    die "catalog/devices/$ID-$build.yaml already exists for this build: add your findings to it, or pass --id with another name"
   else
     die "catalog/devices/$ID.yaml already exists: add your findings to it, or pass --id with another name"
   fi
