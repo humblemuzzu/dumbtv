@@ -28,6 +28,10 @@ public final class ArtTest {
         check("02-bare.png".equals(works.get(1)[0]) && works.get(1).length == 1, "a bare picture, trimmed");
         check(works.get(2).length == 2 && "Title only".equals(works.get(2)[1]), "missing fields allowed");
 
+        check(ArtView.passesThrough(android.view.KeyEvent.KEYCODE_VOLUME_DOWN)
+                && ArtView.passesThrough(android.view.KeyEvent.KEYCODE_VOLUME_MUTE)
+                && !ArtView.passesThrough(android.view.KeyEvent.KEYCODE_BACK)
+                && !ArtView.passesThrough(android.view.KeyEvent.KEYCODE_DPAD_RIGHT), "volume keys reach the system");
         check("off".equals(Config.ART.fallback), "Art mode is off until turned on");
         check(Arrays.asList(Config.CHOICES).contains(Config.ART), "Art mode shows in Options");
         System.out.println("ArtTest passed");

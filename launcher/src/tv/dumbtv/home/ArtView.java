@@ -16,6 +16,7 @@ import android.os.Looper;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.Display;
+import android.view.KeyEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.Window;
@@ -78,6 +79,12 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         ui.removeCallbacks(next);
         change(by);
         ui.postDelayed(next, every);
+    }
+
+    /** Keys that keep the paintings up and reach the system: music can play over Art mode. */
+    static boolean passesThrough(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+                || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE;
     }
 
     /** {@code everyMs}: how long each painting stays before the next one. */

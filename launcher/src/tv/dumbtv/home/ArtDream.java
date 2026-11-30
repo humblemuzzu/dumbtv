@@ -26,6 +26,7 @@ public final class ArtDream extends DreamService {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
+        if (ArtView.passesThrough(code)) return super.dispatchKeyEvent(event);
         if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) art.step(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
             return true;
