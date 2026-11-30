@@ -119,6 +119,7 @@
     <string name="choice_wake_input_home">Startbildschirm</string>
     <string name="choice_idle_input">Zum Start-Eingang wechseln nach</string>
     <string name="choice_idle_input_off">Aus</string>
+    <string name="choice_idle_input_minutes">%1$s Min.</string>
     <string name="choice_background">Hintergrund</string>
     <string name="choice_background_black">Schwarz</string>
     <string name="choice_background_graphite">Graphit</string>

@@ -19,8 +19,8 @@ final class Text {
         if (Config.WAKE_INPUT.equals(choice.key) && !"home".equals(value)) {
             return choice.name(value);
         }
-        if (Config.IDLE_INPUT.equals(choice.key) && !"off".equals(value)) {
-            return choice.name(value);
+        if (Config.IDLE_INPUT.equals(choice.key) && value.matches("[0-9]+")) {
+            return String.format(find(c, "choice_idle_input_minutes", "%1$s min"), value);
         }
         return find(c, "choice_" + choice.key + "_" + value.replace('-', '_'), choice.name(value));
     }

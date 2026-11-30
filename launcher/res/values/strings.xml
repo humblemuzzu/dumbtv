@@ -121,6 +121,7 @@
     <string name="choice_wake_input_home">Home screen</string>
     <string name="choice_idle_input">Switch to startup input after</string>
     <string name="choice_idle_input_off">Off</string>
+    <string name="choice_idle_input_minutes">%1$s min</string>
     <string name="choice_background">Background</string>
     <string name="choice_background_black">Black</string>
     <string name="choice_background_graphite">Graphite</string>

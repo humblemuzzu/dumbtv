@@ -160,7 +160,7 @@ public final class Input extends Activity {
                 "Off", "1 minute", "2 minutes", "3 minutes", "4 minutes",
                 "5 minutes", "10 minutes", "15 minutes", "30 minutes"
         ));
-        if (!values.contains(current)) {
+        if (!values.contains(current) && current.matches("[1-9][0-9]{0,3}")) {
             values.add(current);
             names.add(current + " minutes");
         }
