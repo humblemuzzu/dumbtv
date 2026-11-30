@@ -336,7 +336,9 @@ manual_steps() {
   note "  3. in the last row, named <new>, press the edit button at its right end"
   note "  4. URL: file:///storage/emulated/0/Android/media/$PKG/dumbtv-blocklist.txt (three slashes),"
   note "     tick Active, press OK"
-  note "  5. reboot the TV, then run ./scripts/verify.sh: the Amazon hosts should answer 127.0.0.1"
+  note "  5. untick Configure filter update (or press BACK): that is when the app saves the table, and"
+  note "     HOME or a reboot before it loses the edits"
+  note "  6. reboot the TV, then run ./scripts/verify.sh: the Amazon hosts should answer 127.0.0.1"
   note "the app draws a phone-sized screen that some remotes cannot move through; docs/TROUBLESHOOTING.md"
   note "shows how to drive it over adb. DNS_UPSTREAM and the routing settings do not reach the app this way."
 }

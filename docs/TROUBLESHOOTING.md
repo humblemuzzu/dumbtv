@@ -459,8 +459,10 @@ level and switch to `data/fireos6/` on their own.
   untick every list, press the edit button on the last row (named `<new>`), set
   the URL to
   `file:///storage/emulated/0/Android/media/dnsfilter.android/dumbtv-blocklist.txt`
-  (three slashes), tick Active, OK, and reboot. There is no add button: the
-  `<new>` row is how an entry is added.
+  (three slashes), tick Active, OK, then untick Configure filter update (or press
+  BACK) and reboot. The app saves the table only on that untick or BACK: HOME or a
+  reboot straight after OK loses the edits. There is no add button: the `<new>` row
+  is how an entry is added.
 - **The app's screen will not move with the remote.** It is a phone layout
   letterboxed on the TV, and on some TVs it ignores `input tap` too. TAB moves
   through every control in a fixed order: `adb shell input keyevent KEYCODE_TAB`
