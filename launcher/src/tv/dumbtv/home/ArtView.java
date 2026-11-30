@@ -100,6 +100,9 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         panelH = mode.getPhysicalHeight();
         surface = new SurfaceView(c);
         surface.getHolder().setFixedSize(panelW, panelH);
+        // A SurfaceView's buffer is RGB_565 unless asked otherwise, and 16-bit colour bands a
+        // painting's skies and shadows.
+        surface.getHolder().setFormat(PixelFormat.RGBX_8888);
         surface.getHolder().addCallback(this);
         addView(surface, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         black.setColor(0xFF000000);
