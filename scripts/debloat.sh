@@ -56,7 +56,7 @@ if [[ $DRY_RUN == 1 ]]; then
   exit 0
 fi
 
-mkdir -p "$REPORT"
+use_device_report
 log="$REPORT/debloat.txt"
 : > "$log"
 

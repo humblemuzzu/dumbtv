@@ -22,13 +22,13 @@ step "plan"
 note "turn back on every package dumbtv can disable: the ads list, Alexa, apps you named, YouTube"
 note "clear app-ops and network blacklists"
 note "detach the DNS filter and the launcher hook"
-note "put back every setting from report/settings-before-*.txt, or the bundled defaults"
+note "put back every setting from this TV's snapshot in report/, or the bundled defaults"
 note "the TV reboots when this finishes"
 if [[ $DRY_RUN == 0 ]]; then
   confirm "Restore Amazon defaults on $SERIAL?" || die "cancelled"
 fi
 
-mkdir -p "$REPORT"
+use_device_report
 
 # Prefer the value this device actually had before the pass (snapshotted by
 # preflight.sh); fall back to the stock defaults in data/.
@@ -91,7 +91,7 @@ if [[ -f $REPORT/debloat.txt ]]; then
     printf '  %-46s %s\n' "$p" "${state:-unknown}"
   done < "$REPORT/debloat.txt"
 else
-  note "no report/debloat.txt, relying on protected.txt only"
+  note "no debloat.txt for this TV in report/, relying on protected.txt only"
   for p in $(list_of "$(fos protected.txt)"); do
     bg_on "$p"
     uid=$(uid_of "$p")

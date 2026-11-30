@@ -72,6 +72,10 @@ if words[:1] == ['settings']:
         print('Bad arguments')
     elif verb == 'get' and len(rest) == 2:
         print(settings.get(f'{rest[0]}/{rest[1]}', 'null'))
+    elif verb == 'list' and len(rest) == 1:
+        for key, value in settings.items():
+            if key.startswith(rest[0] + '/'):
+                print(f'{key.split("/", 1)[1]}={value}')
     elif verb == 'delete' and len(rest) == 2:
         settings.pop(f'{rest[0]}/{rest[1]}', None)
         save()
@@ -159,9 +163,19 @@ elif words[:1] == ['cat'] and len(words) == 2 and words[1] in state.get('files',
 elif words[:1] == ['cat'] and len(words) == 2:
     print(f'cat: {words[1]}: No such file or directory', file=sys.stderr)
     sys.exit(1)
+elif words[:2] == ['monkey', '-p'] and state.get('monkey_refused'):
+    print('** SYS_KEYS has no physical keys but with factor 2.0%.')
 elif words[:2] == ['monkey', '-p']:
     print('Events injected: 1')
+elif words[:2] == ['am', 'start'] and '-p' in words and 'LEANBACK_LAUNCHER' in command:
+    name = words[words.index('-p') + 1]
+    if name in apps and name not in state.get('no_tv_activity', []):
+        state['front'] = f'{name}/.Splash'
+        save()
+        print(f'Starting: Intent {{ act=android.intent.action.MAIN pkg={name} }}')
+    else:
+        print('Error: Activity not started, unable to resolve Intent')
 elif command == 'ps -A -o NAME':
     print('NAME')
 elif command == 'dumpsys activity activities':
-    print('  mResumedActivity: ActivityRecord{1 u0 tv.dumbtv.home/.Home t1}')
+    print(f"  mResumedActivity: ActivityRecord{{1 u0 {state.get('front', 'tv.dumbtv.home/.Home')} t1}}")

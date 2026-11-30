@@ -165,6 +165,48 @@ need_device() {
   grep -q install-existing <<<"$(dev 'cmd package help')" && REINSTALL=1 || REINSTALL=0
 }
 
+# Snapshots and logs are kept per TV, so two TVs set up from one checkout never share them
+# (#242). The folder is named by model and a checksum of the serial number: it tells TVs
+# apart without putting the serial in a path the output prints. Call after need_device;
+# REPORT then names this TV's folder.
+use_device_report() {
+  local base=$REPORT model id
+  model=$(dev1 getprop ro.product.model | sed 's/[^A-Za-z0-9._-]/_/g')
+  id=$(dev1 getprop ro.serialno)
+  [[ -n $id ]] || id=$(dev1 settings get secure android_id)
+  REPORT="$base/${model:-tv}-$(printf '%s' "$id" | cksum | awk '{print $1}')"
+  mkdir -p "$REPORT"
+  adopt_flat_report "$base"
+}
+
+# dumbtv before 1.13 wrote report/settings-before-*.txt and debloat.txt in report/ itself,
+# from whichever TV ran first. They move into this TV's folder only when they were taken on
+# this TV: android_id and bluetooth_address survive everything dumbtv changes. A snapshot
+# that carries neither is copied, as it was used before, since most checkouts set up one TV.
+adopt_flat_report() {
+  local base=$1 now key was is f
+  [[ -f $base/settings-before-secure.txt && ! -f $REPORT/settings-before-secure.txt ]] || return 0
+  now=$(dev 'settings list secure' | tr -d '\r')
+  for key in android_id bluetooth_address; do
+    was=$(tr -d '\r' < "$base/settings-before-secure.txt" | grep -m1 "^$key=")
+    is=$(printf '%s\n' "$now" | grep -m1 "^$key=")
+    [[ -n $was && -n $is ]] || continue
+    if [[ $was != "$is" ]]; then
+      note "report/ holds another TV's settings snapshot; it stays there for that TV"
+      return 0
+    fi
+    for f in settings-before-secure.txt settings-before-global.txt debloat.txt; do
+      [[ -f $base/$f ]] && mv "$base/$f" "$REPORT/$f"
+    done
+    note "moved this TV's settings snapshot from report/ into ${REPORT#$ROOT/}/"
+    return 0
+  done
+  for f in settings-before-secure.txt settings-before-global.txt debloat.txt; do
+    [[ -f $base/$f ]] && cp "$base/$f" "$REPORT/$f"
+  done
+  note "copied the settings snapshot in report/ for this TV: nothing in it names the TV it came from"
+}
+
 # Data file for this Fire OS generation. Fire OS 6 (Android 7.1) has its own lists in
 # data/fireos6/; a file missing there falls back to the Fire OS 7/8 one in data/fireos/.
 # Before need_device has run (SDK=0) this is always the Fire OS 7/8 file.

@@ -62,8 +62,8 @@ class DebloatTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             commands = log.read_text().splitlines()
             self.commands, self.output = commands, result.stdout + result.stderr
-            report = tmp / "report" / "debloat.txt"
-            self.report = report.read_text().splitlines() if report.exists() else None
+            report = next((tmp / "report").glob("*/debloat.txt"), None)
+            self.report = report.read_text().splitlines() if report else None
         disabled = {c.split()[-1] for c in commands if c.startswith("pm disable-user")}
         uninstalled = {c.split()[-1] for c in commands if c.startswith("pm uninstall")}
         settings = [c for c in commands if c.startswith("settings put")]

@@ -19,8 +19,8 @@ ANDROID=$(dev1 getprop ro.build.version.release)
 NEVER=$DATA/$PLATFORM/never-disable.txt
 [[ $PLATFORM == fireos ]] && NEVER=$(fos never-disable.txt)
 [[ -f $NEVER ]] || NEVER=$DATA/fireos/never-disable.txt
+use_device_report
 OUT="$REPORT/discover-$PLATFORM-$(date +%Y%m%d-%H%M).txt"
-mkdir -p "$REPORT"
 
 step "inventory"
 note "platform  $PLATFORM"

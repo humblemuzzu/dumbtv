@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 parse_flags "$@"
 need_device
 load_conf
-mkdir -p "$REPORT"
+use_device_report
 
 step "device"
 note "serial        $SERIAL"
@@ -66,10 +66,10 @@ if [[ $DRY_RUN == 0 ]]; then
   else
     dev 'settings list secure' > "$REPORT/settings-before-secure.txt" 2>/dev/null || true
     dev 'settings list global' > "$REPORT/settings-before-global.txt" 2>/dev/null || true
-    note "saved to report/ (git-ignored) so restore.sh can put the exact values back"
+    note "saved to ${REPORT#$ROOT/}/ (git-ignored) so restore.sh can put the exact values back"
   fi
 else
-  note "[dry-run] would snapshot secure and global settings into report/"
+  note "[dry-run] would snapshot secure and global settings into ${REPORT#$ROOT/}/"
 fi
 
 step "next"
