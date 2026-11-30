@@ -144,8 +144,18 @@ dev "dumpsys package $PKG" | grep -m1 versionName | sed 's/^ */  /'
 if ! present "$YT"; then note "YouTube: not installed"
 elif grep -qx "package:$YT" <<<"$(dev "pm list packages -d" | tr -d '\r')"; then note "YouTube: disabled"
 else note "YouTube: still installed and enabled"; fi
-out=$("$ADB" -s "$SERIAL" shell "monkey -p $PKG -c android.intent.category.LEANBACK_LAUNCHER 1" 2>&1)
-case $out in
-  *injected*|*injected:*) note "SmartTube launches" ;;
-  *) note "could not launch SmartTube: $(printf '%s' "$out" | tail -1)" ;;
-esac
+# Started through its TV activity, not monkey: on some sticks (AFTMM, AFTKRT) monkey stops at
+# "SYS_KEYS has no physical keys" before it injects anything, and a SmartTube that opened
+# fine was reported as one that could not (#241).
+out=$(dev "am start -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $PKG" | tr -d '\r')
+front=""
+if [[ $out != *Error* ]]; then
+  for i in 1 2 3 4 5 6 7 8; do
+    front=$(front_activity)
+    [[ $front == "$PKG/"* ]] && break
+    sleep 1
+  done
+fi
+if [[ $front == "$PKG/"* ]]; then note "SmartTube launches"
+elif [[ $out == *Error* ]]; then note "could not launch SmartTube: $(printf '%s\n' "$out" | grep -m1 Error)"
+else note "SmartTube did not come to the front (in front: ${front:-nothing})"; fi

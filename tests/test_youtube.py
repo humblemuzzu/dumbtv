@@ -33,7 +33,8 @@ echo "{PINNED}  $1"
 
 
 class YouTubeTest(unittest.TestCase):
-    def run_script(self, *flags, sdk=28, conf=None, crlf=False, launcher=True, youtube=True):
+    def run_script(self, *flags, sdk=28, conf=None, crlf=False, launcher=True, youtube=True,
+                   **tv):
         holder = tempfile.TemporaryDirectory()
         self.addCleanup(holder.cleanup)
         tmp = Path(holder.name)
@@ -55,6 +56,7 @@ class YouTubeTest(unittest.TestCase):
             "installs": {"package": SMARTTUBE, "versionCode": VERSION},
             "files": {} if conf is None else {HOME_CONF: conf},
             "pushed": str(tmp / "pushed"),
+            **tv,
         }))
         log = tmp / "commands.log"
         log.touch()
@@ -109,6 +111,20 @@ class YouTubeTest(unittest.TestCase):
         self.assertFalse(any("Android/data" in c for c in commands), commands)
         self.assertIn("end of the apps row", result.stderr)
         self.assertNotIn("no home.conf yet", result.stderr)
+
+    def test_the_launch_check_does_not_depend_on_monkey(self):
+        # AFTMM and AFTKRT: monkey stops at SYS_KEYS and injects nothing (#241).
+        result, commands, _, _ = self.run_script(monkey_refused=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("SmartTube launches", result.stderr)
+        self.assertNotIn("could not launch", result.stderr)
+        self.assertFalse(any(c.startswith("monkey") for c in commands), commands)
+
+    def test_a_smarttube_without_a_tv_activity_is_reported(self):
+        result, _, _, _ = self.run_script(no_tv_activity=[SMARTTUBE])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("could not launch SmartTube: Error: Activity not started", result.stderr)
+        self.assertNotIn("SmartTube launches", result.stderr)
 
     def test_dry_run_changes_nothing(self):
         result, commands, packages, pushed = self.run_script("--dry-run")
