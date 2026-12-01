@@ -53,6 +53,8 @@ quirks:
   - "settings put secure enabled_accessibility_services is silently ignored; content insert stores it, Fire OS still refuses to bind"
   - "Keeper must match the home activity class, not just com.amazon.tv.launcher: MainSettingsActivity lives in the same package"
   - "SYSTEM_DNS=1 optionally adds android to androidAppWhiteList so the system can sync NTP past the filter VPN; apps and OTA stay filtered"
+  - "Third unit, NS6711: after losing power the clock came back 3.5 days behind and stayed there. Fire OS 6 sets it from Amazon's TimeService (ftv-smp.ntp-fireos.com, then kindle-time.amazon.com) and ignores settings global ntp_server; both queries fail through the filter until SYSTEM_DNS=1, after which the clock synced about 8 s after boot. verify.sh still exits 0 with it on"
+  - "With the clock days behind, Plex (2026.23.1) crashed when Live TV opened its guide: RenderThread SIGABRT, GL errors! BakedOpRenderer.cpp:67. It played normally once the clock was right"
 known_limits:
   - "no bootloader unlock on 6.2.8.0 and later (eFuse), no /system writes (dm-verity)"
   - "protected packages can only be starved, not disabled"
