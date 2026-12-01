@@ -334,7 +334,17 @@ weeks behind and never set it while the filter ran (#196).
 Every app running as the system user then bypasses it too, so it is off by default.
 Fire OS 7 sets its clock through the filter, and the setting is ignored there.
 
-Without it, give the TV an NTP server by address, which needs no lookup:
+On Fire OS 6, `SYSTEM_DNS=1` is the fix. Setting Android's `ntp_server` does
+nothing there: Fire OS 6 sets its clock from Amazon's own `TimeService`, which
+asks `ftv-smp.ntp-fireos.com` and then `kindle-time.amazon.com` and ignores that
+setting. With the filter on, both names resolve (`ALLOWED` in the filter's log) but
+the queries fail (`TimeService.ntp: NTP query failed`, then `TimeService.http: HTTP
+query failed`) until `SYSTEM_DNS=1` lets them past the tunnel. Seen on a Fire TV
+Stick 4K (AFTMM, NS6711) that had lost power: the clock came back 3½ days behind,
+and Plex's Live TV guide crashed with `GL errors!` until the clock was right.
+
+On other Android-based TVs that read `ntp_server`, a time server given by address
+avoids the bypass, since it needs no lookup:
 `adb shell settings put global ntp_server <address>`, for example a time server on
 your own network. Not the router's address: the filter routes that into its tunnel,
 which only carries DNS. `adb shell settings delete global ntp_server` undoes it.
