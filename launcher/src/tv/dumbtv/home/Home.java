@@ -65,6 +65,7 @@ public final class Home extends Activity {
     private final List<TextView> chips = new ArrayList<>();
     /** Opens Art mode; shown only with Options › Art mode on. */
     private TextView artChip;
+    private TextView restartChip;
     private Config cfg;
     private TvInputManager tv;
     private int applied = -1, appsGeneration;
@@ -772,6 +773,9 @@ public final class Home extends Activity {
         under.leftMargin = dp(2);
         when.addView(meter, under);
         head.addView(when, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        restartChip = chip(getString(R.string.restart), R.drawable.chip_restart, R.drawable.chip_restart_mark,
+                v -> openRestart());
+        head.addView(restartChip);
         artChip = chip(getString(R.string.art), R.drawable.chip_art, R.drawable.chip_art_mark,
                 v -> startActivity(new Intent(this, ArtScreen.class)));
         head.addView(artChip);
@@ -922,6 +926,7 @@ public final class Home extends Activity {
             c.setVisibility(locked() ? View.GONE : View.VISIBLE);
         }
         if (!"on".equals(cfg.get(Config.ART))) artChip.setVisibility(View.GONE);
+        if (!"on".equals(cfg.get(Config.RESTART))) restartChip.setVisibility(View.GONE);
         meter.setVisibility("on".equals(cfg.get(Config.MEMORY)) ? View.VISIBLE : View.GONE);
         meter.setAccent(accent);
         hero.setAccent(accent);
@@ -1382,6 +1387,20 @@ public final class Home extends Activity {
         }
         boolean found = tvSettings.resolveActivity(getPackageManager()) != null;
         launch(found ? tvSettings : new Intent(Settings.ACTION_SETTINGS), null);
+    }
+
+    /**
+     * The Restart chip. An app cannot restart the TV (REBOOT is a system permission), so this
+     * opens the page that has Restart: My Fire TV on Fire OS, About on Android TV and Google TV.
+     */
+    private void openRestart() {
+        Intent fire = FireSettings.device(this);
+        if (fire != null) {
+            launch(fire, null);
+            return;
+        }
+        Intent about = new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS);
+        launch(about.resolveActivity(getPackageManager()) != null ? about : new Intent(Settings.ACTION_SETTINGS), null);
     }
 
     private void settingsList() {

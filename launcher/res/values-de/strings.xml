@@ -160,4 +160,8 @@
     <string name="choice_art">Kunstmodus</string>
     <string name="choice_art_off">Aus</string>
     <string name="choice_art_on">An</string>
+    <string name="restart">Neu starten</string>
+    <string name="choice_restart">Neustart-Taste</string>
+    <string name="choice_restart_off">Ausgeblendet</string>
+    <string name="choice_restart_on">Angezeigt</string>
 </resources>

@@ -77,6 +77,17 @@ final class FireSettings {
         return out;
     }
 
+    /**
+     * Amazon's My Fire TV page, the one with Restart, or null where it cannot be started. A
+     * third-party app may not restart the TV itself (REBOOT is a system permission), so the
+     * Restart chip brings this page up instead.
+     */
+    static Intent device(Context c) {
+        String[] s = SECTIONS[SECTIONS.length - 1];
+        Intent i = new Intent(s[0]).setClassName(s[1], s[2]).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return startable(c, c.getPackageManager(), i) ? i : null;
+    }
+
     private static boolean startable(Context c, PackageManager pm, Intent i) {
         ActivityInfo ai;
         try {
