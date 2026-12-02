@@ -1,0 +1,32 @@
+id: fireos-amazon-aftkrt-rs8160
+title: "Amazon AFTKRT"
+contributors:
+  - IPhil04
+platform: fireos
+status: tested
+tested_on: "RS8160.3380N"
+models:
+  - "AFTKRT (Fire TV Stick 4K Max 2nd gen; codename karat)"
+adb:
+  port: 5555
+  transport: wifi
+developer_mode: >-
+  Settings > My Fire TV > About > click the device name 7 times, then My Fire TV > Developer Options > ADB debugging: ON
+ip_location: "Settings > My Fire TV > About > Network"
+prompts:
+  - name: "USB debugging authorization"
+    blocks_automation: true
+    fix: "human presses Allow on the TV on the first adb connect from a new machine; tick Always allow"
+data:
+  packages: data/fireos/packages.txt
+  protected: data/fireos/protected.txt
+  never_disable: data/fireos/never-disable.txt
+  user_apps: data/fireos/user-apps.txt
+quirks:
+  - "Fire OS 8.1.6.0 (RS8160.3380N), run from Windows with Git Bash. PRIME=1, ALEXA=0, LAUNCHER=1, DNSFILTER=1, YOUTUBE=1 (stock YouTube not installed). debloat.sh: 44 disabled, 0 protected, 0 suspect, 10 absent; com.amazon.tv.developer.dataservice and com.amazon.whad kept running after disable-user and were starved"
+  - "dnsfilter.sh fell back to typing the config into personalDNSfilter's editor (no adb restore) and needed no remote input: 423 entries loaded, self-test passed after its reboot"
+  - "After dnsfilter.sh's reboot, verify.sh warned 'back to Amazon's values' for 7 privacy settings (limit_ad_tracking, interest-based ads, usage metrics, app and device usage data). A second debloat.sh -y set them again and they held across its reboot; verify.sh then passed with no warning"
+notes: "Fire OS 8.1.6.0 (RS8160.3380N): full pass with dumbtv home 1.13, the DNS filter and SmartTube; verify.sh exit 0 after a second debloat.sh run"
+verify:
+  blocked: data/blocklists/verify-blocked.txt
+  allowed: data/blocklists/verify-allowed.txt
