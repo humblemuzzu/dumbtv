@@ -162,4 +162,8 @@
     <string name="choice_art">Art mode</string>
     <string name="choice_art_off">Off</string>
     <string name="choice_art_on">On</string>
+    <string name="restart">Restart</string>
+    <string name="choice_restart">Restart button</string>
+    <string name="choice_restart_off">Hidden</string>
+    <string name="choice_restart_on">Shown</string>
 </resources>
