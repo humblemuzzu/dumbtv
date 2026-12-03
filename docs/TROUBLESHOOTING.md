@@ -323,6 +323,16 @@ A host it needs is blocked. Remove that exact host from
 needs its video CDN and Amazon's push service: answer yes to Prime in
 `configure.sh` (`PRIME=1`, the default) and both stay reachable.
 
+### Hulu or another Appstore app says you are signed out of the Appstore
+
+Signing back in fails too. Apps bought or licensed through the Amazon Appstore
+check the account through it, and the Appstore reads the account from
+`dcape-na.amazon.com`. Older block lists blocked that host. It can take days to
+show, while the Appstore still has the account cached. The log shows
+`Could not call DCAS Service` and `GetAttributeCASAuthenticationException`, and
+the app crashes with `ActivityNotFoundException ... AuthActivityToAliasInManifest`.
+Update this repository and run `./scripts/dnsfilter.sh -y`.
+
 ### The clock is wrong on Fire OS 6 or 8
 
 Fire OS 6 syncs its clock over the active network, which is the DNS-only VPN. A Fire
