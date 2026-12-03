@@ -40,7 +40,9 @@ fls-na.amazon.com
 todo-ta-g7g.amazon.com
 pindorama.amazon.com
 latinum.amazon.com
-dcape-na.amazon.com
+# dcape-na.amazon.com is NOT blocked: it is the Customer Attribute Store (DCAS) the
+# Appstore reads the account's marketplace from. Blocked, the Appstore says it is
+# signed out and Appstore-licensed apps such as Hulu stop starting.
 # whole families: the filter blocks every subdomain of a listed domain (no * needed)
 ceviche.amazon.com
 minerva.amazon.com
