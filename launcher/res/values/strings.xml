@@ -167,4 +167,7 @@
     <string name="choice_restart">Restart button</string>
     <string name="choice_restart_off">Hidden</string>
     <string name="choice_restart_on">Shown</string>
+    <string name="choice_restart_ask">Restart button asks first</string>
+    <string name="choice_restart_ask_on">Yes</string>
+    <string name="choice_restart_ask_off">No, restart at once</string>
 </resources>

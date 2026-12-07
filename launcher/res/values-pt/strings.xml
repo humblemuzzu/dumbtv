@@ -163,4 +163,7 @@
     <string name="choice_restart">Botão Reiniciar</string>
     <string name="choice_restart_off">Oculto</string>
     <string name="choice_restart_on">Visível</string>
+    <string name="choice_restart_ask">Confirmar o botão Reiniciar</string>
+    <string name="choice_restart_ask_on">Sim</string>
+    <string name="choice_restart_ask_off">Não, reiniciar já</string>
 </resources>

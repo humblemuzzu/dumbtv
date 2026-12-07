@@ -164,4 +164,7 @@
     <string name="choice_restart">Bouton Redémarrer</string>
     <string name="choice_restart_off">Masqué</string>
     <string name="choice_restart_on">Affiché</string>
+    <string name="choice_restart_ask">Confirmer le bouton Redémarrer</string>
+    <string name="choice_restart_ask_on">Oui</string>
+    <string name="choice_restart_ask_off">Non, redémarrer tout de suite</string>
 </resources>

@@ -1395,6 +1395,10 @@ public final class Home extends Activity {
      * About on Android TV.
      */
     private void openRestart() {
+        if ("off".equals(cfg.get(Config.RESTART_ASK))) {
+            restartNow();
+            return;
+        }
         new AlertDialog.Builder(this, Ui.DIALOG)
                 .setTitle(R.string.restart_confirm)
                 .setItems(new String[] {getString(R.string.restart), getString(android.R.string.cancel)},
