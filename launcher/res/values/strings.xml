@@ -163,6 +163,7 @@
     <string name="choice_art_off">Off</string>
     <string name="choice_art_on">On</string>
     <string name="restart">Restart</string>
+    <string name="restart_confirm">Restart the TV?</string>
     <string name="choice_restart">Restart button</string>
     <string name="choice_restart_off">Hidden</string>
     <string name="choice_restart_on">Shown</string>

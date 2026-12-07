@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 /**
  * Fire OS keeps HOME bound to Amazon's protected launcher and handles the HOME key before any
@@ -53,7 +54,12 @@ public final class Guard extends AccessibilityService {
     private static final long LAUNCH_FALLBACK_MS = 150;
     private static final long SHOWN_DELAY_MS = Build.VERSION.SDK_INT >= 34 ? 300 : 0;
 
+    private static final long RESTART_WAIT_MS = 3000;
+    private static final long RESTART_RETRY_MS = 200;
+
     private static volatile boolean paused;
+    /** uptimeMillis until which Guard looks for Restart in the power menu; 0 when not asked. */
+    private static volatile long restartUntil;
     private static Guard running;
     /**
      * elapsedRealtime of the last screen-on, 0 once {@link Home} has acted on it. Home reads it to
@@ -67,6 +73,7 @@ public final class Guard extends AccessibilityService {
     private final Runnable launch = () -> home(this);
     private final HomeRetry homeRetry = new HomeRetry();
     private final Runnable retry = this::retryHome;
+    private final Runnable pressRestart = this::pressRestart;
     private View cover;
     private boolean onAmazonHome;
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
@@ -115,6 +122,60 @@ public final class Guard extends AccessibilityService {
                 ActivityOptions.makeCustomAnimation(c, 0, 0).toBundle());
     }
 
+    /**
+     * Restarts the TV through the system power menu: an app may not restart it itself (REBOOT is
+     * a system permission), but the power menu has Restart, and Guard presses it. The menu's
+     * first item is Power off (Emergency on Google TV), with a selection that is hard to see, so
+     * it is not left to the user. If Restart is not found in {@link #RESTART_WAIT_MS} the menu
+     * stays open. False when Guard is not on or the system refuses the menu.
+     */
+    static boolean restart() {
+        Guard g = running;
+        if (g == null) return false;
+        restartUntil = SystemClock.uptimeMillis() + RESTART_WAIT_MS;
+        if (!g.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)) {
+            restartUntil = 0;
+            return false;
+        }
+        g.handler.postDelayed(g.pressRestart, RESTART_RETRY_MS);
+        return true;
+    }
+
+    /** Clicks Restart in the power menu once it is on screen; retries until the deadline. */
+    private void pressRestart() {
+        handler.removeCallbacks(pressRestart);
+        if (SystemClock.uptimeMillis() > restartUntil) return;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root != null) {
+            String label = restartLabel();
+            for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(label)) {
+                CharSequence t = n.getText();
+                if (t == null || !label.equalsIgnoreCase(t.toString().trim())) continue;
+                for (AccessibilityNodeInfo c = n; c != null; c = c.getParent()) {
+                    if (c.isClickable() && c.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                        log("restart pressed");
+                        restartUntil = 0;
+                        return;
+                    }
+                }
+            }
+        }
+        handler.postDelayed(pressRestart, RESTART_RETRY_MS);
+    }
+
+    /** The power menu's own word for Restart, from the system strings; ours as a fallback. */
+    private String restartLabel() {
+        int id = android.content.res.Resources.getSystem()
+                .getIdentifier("global_action_restart", "string", "android");
+        if (id != 0) {
+            try {
+                return android.content.res.Resources.getSystem().getString(id);
+            } catch (android.content.res.Resources.NotFoundException ignored) {
+            }
+        }
+        return getString(R.string.restart);
+    }
+
     static void amazon(Context c) {
         pause();
         Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -148,6 +209,7 @@ public final class Guard extends AccessibilityService {
     @Override
     public void onDestroy() {
         cancelRetry();
+        handler.removeCallbacks(pressRestart);
         handler.removeCallbacks(uncover);
         handler.removeCallbacks(launch);
         try {
@@ -165,6 +227,7 @@ public final class Guard extends AccessibilityService {
         CharSequence pkg = e.getPackageName(), cls = e.getClassName();
         if (pkg == null) return;
         log("window " + pkg + "/" + cls);
+        if (restartUntil != 0) pressRestart();
         if (!AMAZON.contentEquals(pkg)) {
             if ("com.android.systemui".contentEquals(pkg) || "android".contentEquals(pkg)) return;
             boolean own = getPackageName().contentEquals(pkg);

@@ -1390,10 +1390,22 @@ public final class Home extends Activity {
     }
 
     /**
-     * The Restart chip. An app cannot restart the TV (REBOOT is a system permission), so this
-     * opens the page that has Restart: My Fire TV on Fire OS, About on Android TV and Google TV.
+     * The Restart chip. Asks first, then has Guard restart through the system power menu (see
+     * Guard#restart). Without Guard it opens the page that has Restart: My Fire TV on Fire OS,
+     * About on Android TV.
      */
     private void openRestart() {
+        new AlertDialog.Builder(this, Ui.DIALOG)
+                .setTitle(R.string.restart_confirm)
+                .setItems(new String[] {getString(R.string.restart), getString(android.R.string.cancel)},
+                        (d, which) -> {
+                            if (which == 0) restartNow();
+                        })
+                .show();
+    }
+
+    private void restartNow() {
+        if (Guard.restart()) return;
         Intent fire = FireSettings.device(this);
         if (fire != null) {
             launch(fire, null);

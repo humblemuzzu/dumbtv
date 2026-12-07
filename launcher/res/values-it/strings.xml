@@ -161,6 +161,7 @@
     <string name="choice_art_off">Spenta</string>
     <string name="choice_art_on">Accesa</string>
     <string name="restart">Riavvia</string>
+    <string name="restart_confirm">Riavviare la TV?</string>
     <string name="choice_restart">Pulsante Riavvia</string>
     <string name="choice_restart_off">Nascosto</string>
     <string name="choice_restart_on">Visibile</string>

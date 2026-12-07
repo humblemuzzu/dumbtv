@@ -160,6 +160,7 @@
     <string name="choice_art_off">Désactivé</string>
     <string name="choice_art_on">Activé</string>
     <string name="restart">Redémarrer</string>
+    <string name="restart_confirm">Redémarrer la TV ?</string>
     <string name="choice_restart">Bouton Redémarrer</string>
     <string name="choice_restart_off">Masqué</string>
     <string name="choice_restart_on">Affiché</string>
