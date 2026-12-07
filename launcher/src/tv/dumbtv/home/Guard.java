@@ -45,6 +45,11 @@ import android.view.accessibility.AccessibilityEvent;
  * Waking resumes whatever was on screen without a new window event. If the last window was
  * Amazon's home screen, ours is brought up at once. Amazon's other launcher screens, such as
  * its settings grid, are left alone, as is a wake before any window was seen.
+ *
+ * After a long idle standby Fire OS 7 can raise its home behind the dark panel with no window
+ * event at all (#251): the last window Guard saw is then ours, yet ours is not in front at the
+ * wake. Ours is brought up if it has still not resumed {@link #UNSEEN_WAKE_MS} later. A wake into
+ * an app is left alone: its window was the last one seen.
  */
 public final class Guard extends AccessibilityService {
     static final String AMAZON = "com.amazon.tv.launcher";
@@ -52,6 +57,8 @@ public final class Guard extends AccessibilityService {
     private static final long COVER_MAX_MS = 1500;
     private static final long LAUNCH_FALLBACK_MS = 150;
     private static final long SHOWN_DELAY_MS = Build.VERSION.SDK_INT >= 34 ? 300 : 0;
+    /** Ours normally resumes before the screen-on broadcast; this only waits for a late resume. */
+    private static final long UNSEEN_WAKE_MS = 1000;
 
     private static volatile boolean paused;
     private static Guard running;
@@ -67,8 +74,11 @@ public final class Guard extends AccessibilityService {
     private final Runnable launch = () -> home(this);
     private final HomeRetry homeRetry = new HomeRetry();
     private final Runnable retry = this::retryHome;
+    private final Runnable unseenWake = this::unseenWake;
     private View cover;
     private boolean onAmazonHome;
+    /** The last window seen was our home screen; false until one is seen. */
+    private boolean lastSawHome;
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
@@ -76,6 +86,7 @@ public final class Guard extends AccessibilityService {
             log("screen on");
             if (Home.inFront) Home.woke();
             else if (!paused && onAmazonHome) launchWhenCovered();
+            else if (!paused && lastSawHome) handler.postDelayed(unseenWake, UNSEEN_WAKE_MS);
         }
     };
 
@@ -148,6 +159,7 @@ public final class Guard extends AccessibilityService {
     @Override
     public void onDestroy() {
         cancelRetry();
+        handler.removeCallbacks(unseenWake);
         handler.removeCallbacks(uncover);
         handler.removeCallbacks(launch);
         try {
@@ -173,9 +185,11 @@ public final class Guard extends AccessibilityService {
             cancelRetry();
             onAmazonHome = false;
             paused = false;
+            lastSawHome = own && Home.class.getName().contentEquals(cls);
             if (!own) arrived(this);
             return;
         }
+        lastSawHome = false;
         onAmazonHome = cls != null && AMAZON_HOME.contentEquals(cls);
         if (paused || !onAmazonHome) {
             cancelRetry();
@@ -196,6 +210,13 @@ public final class Guard extends AccessibilityService {
         if (homeRetry.take(now)) launchWhenCovered();
         long delay = homeRetry.delay(now);
         if (delay >= 0) handler.postAtTime(retry, now + delay);
+    }
+
+    /** Ours lost the front to a window Guard never saw (#251); bring it back if still not up. */
+    private void unseenWake() {
+        if (running != this || paused || !lastSawHome || onAmazonHome || Home.inFront) return;
+        log("woke behind a window never seen");
+        launchWhenCovered();
     }
 
     private void cancelRetry() {
