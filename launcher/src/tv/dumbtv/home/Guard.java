@@ -54,7 +54,8 @@ public final class Guard extends AccessibilityService {
     private static final long LAUNCH_FALLBACK_MS = 150;
     private static final long SHOWN_DELAY_MS = Build.VERSION.SDK_INT >= 34 ? 300 : 0;
 
-    private static final long RESTART_WAIT_MS = 3000;
+    /** Long enough for a TV whose System UI power menu crashes and Android's own shows ~5 s later. */
+    private static final long RESTART_WAIT_MS = 10000;
     private static final long RESTART_RETRY_MS = 200;
 
     private static volatile boolean paused;
@@ -146,7 +147,8 @@ public final class Guard extends AccessibilityService {
         handler.removeCallbacks(pressRestart);
         if (SystemClock.uptimeMillis() > restartUntil) return;
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root != null) {
+        // On a slow TV our own question, which has a Restart item too, can still be the active window.
+        if (root != null && !getPackageName().contentEquals(String.valueOf(root.getPackageName()))) {
             String label = restartLabel();
             for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(label)) {
                 CharSequence t = n.getText();
