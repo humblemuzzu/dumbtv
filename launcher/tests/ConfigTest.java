@@ -58,9 +58,11 @@ public final class ConfigTest {
         try (Fixture f = new Fixture()) {
             Config cfg = f.open();
             check(Arrays.asList(Config.CHOICES).contains(Config.KEEP_SCREEN_ON), "keep screen on listed in Options");
-            check("off".equals(cfg.get(Config.KEEP_SCREEN_ON)), "Home follows the system timeout by default");
-            cfg.set(Config.KEEP_SCREEN_ON.key, "on");
-            check("on".equals(f.open().get(Config.KEEP_SCREEN_ON)), "keep screen on survives relaunch");
+            check("default".equals(cfg.get(Config.KEEP_SCREEN_ON)), "Home follows the system timeout by default");
+            for (String value : new String[] {"5", "10", "15", "20", "25", "30", "40", "50", "60", "120", "180", "always"}) {
+                cfg.set(Config.KEEP_SCREEN_ON.key, value);
+                check(value.equals(f.open().get(Config.KEEP_SCREEN_ON)), "keep screen on persists: " + value);
+            }
         }
         try (Fixture f = new Fixture()) {
             check(new File(f.media, Config.FILE).delete(), "no import");

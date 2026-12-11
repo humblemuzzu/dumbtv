@@ -49,6 +49,7 @@ jobs:
           # Batch into 4 javac invocations (preserving strict --release 8 -Xlint:all -Werror)
           javac --release 8 -Xlint:all -Werror -d /tmp/host \
             launcher/src/tv/dumbtv/home/HomeRetry.java launcher/tests/HomeRetryTest.java \
+            launcher/src/tv/dumbtv/home/ScreenHold.java launcher/tests/ScreenHoldTest.java \
             launcher/src/tv/dumbtv/home/OwnWindow.java launcher/tests/OwnWindowTest.java \
             launcher/src/tv/dumbtv/home/GridGeometry.java launcher/tests/GridGeometryTest.java \
             launcher/src/tv/dumbtv/home/IconMatch.java launcher/tests/IconMatchTest.java \
@@ -67,7 +68,7 @@ jobs:
             launcher/tests/FocusColorTest.java launcher/tests/RecentTest.java \
             launcher/tests/MeterTest.java launcher/tests/LibraryTest.java launcher/tests/ArtTest.java
           pids=()
-          for t in HomeRetryTest OwnWindowTest GridGeometryTest IconMatchTest AuroraPaletteTest; do
+          for t in HomeRetryTest ScreenHoldTest OwnWindowTest GridGeometryTest IconMatchTest AuroraPaletteTest; do
             java -cp /tmp/host "tv.dumbtv.home.$t" &
             pids+=($!)
           done

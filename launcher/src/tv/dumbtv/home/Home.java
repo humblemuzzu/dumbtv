@@ -60,6 +60,16 @@ public final class Home extends Activity {
     private static final String APPSTORE = "com.amazon.venezia";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ScreenHold screenHold = new ScreenHold(new ScreenHold.Host() {
+        public long uptime() { return SystemClock.uptimeMillis(); }
+        public void postAt(Runnable task, long uptime) { ui.postAtTime(task, uptime); }
+        public void cancel(Runnable task) { ui.removeCallbacks(task); }
+        public void keepOn(boolean on) {
+            int flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            if (on) getWindow().addFlags(flag);
+            else getWindow().clearFlags(flag);
+        }
+    });
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService colorIo = Executors.newSingleThreadExecutor();
     private final List<TextView> chips = new ArrayList<>();
@@ -329,6 +339,7 @@ public final class Home extends Activity {
         Guard.arrived(this);
         Filter.wake(this);
         cfg.refresh();
+        screenHold.resume(cfg.get(Config.KEEP_SCREEN_ON));
         cfg.visited();
         if (cfg.version() != applied) apply();
         else background();
@@ -429,6 +440,7 @@ public final class Home extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        screenHold.pause();
         inFront = false;
         if (current == this) current = null;
         ui.removeCallbacks(idle);
@@ -480,9 +492,16 @@ public final class Home extends Activity {
     }
 
     @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        screenHold.interact();
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (resumed) scheduleIdle();
         if (moving == null) return super.dispatchKeyEvent(e);
+        onUserInteraction(); // Move mode consumes keys before Activity dispatches them.
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             switch (e.getKeyCode()) {
                 case KeyEvent.KEYCODE_DPAD_LEFT:
@@ -911,9 +930,6 @@ public final class Home extends Activity {
 
     private void apply() {
         applied = cfg.version();
-        int keepOn = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-        if ("on".equals(cfg.get(Config.KEEP_SCREEN_ON))) getWindow().addFlags(keepOn);
-        else getWindow().clearFlags(keepOn);
         int accent = cfg.accent();
         boolean icons = iconChips();
         for (TextView c : chips) {
