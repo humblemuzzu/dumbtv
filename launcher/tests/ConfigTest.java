@@ -56,6 +56,13 @@ public final class ConfigTest {
 
     public static void main(String[] args) throws Exception {
         try (Fixture f = new Fixture()) {
+            Config cfg = f.open();
+            check(Arrays.asList(Config.CHOICES).contains(Config.KEEP_SCREEN_ON), "keep screen on listed in Options");
+            check("off".equals(cfg.get(Config.KEEP_SCREEN_ON)), "Home follows the system timeout by default");
+            cfg.set(Config.KEEP_SCREEN_ON.key, "on");
+            check("on".equals(f.open().get(Config.KEEP_SCREEN_ON)), "keep screen on survives relaunch");
+        }
+        try (Fixture f = new Fixture()) {
             check(new File(f.media, Config.FILE).delete(), "no import");
             check(Arrays.asList(Config.CHOICES).contains(Config.POSITION), "Home position listed in Options");
             check("top".equals(f.open().get(Config.POSITION)), "Home position defaults to Top");

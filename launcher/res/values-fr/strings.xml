@@ -119,6 +119,9 @@
     <string name="choice_idle_input">Basculer vers l\'entrée de démarrage après</string>
     <string name="choice_idle_input_off">Désactivé</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
+    <string name="choice_keep_screen_on">Garder l\'écran allumé tant que l\'écran d\'accueil est affiché</string>
+    <string name="choice_keep_screen_on_off">Désactivé</string>
+    <string name="choice_keep_screen_on_on">Activé</string>
     <string name="choice_background">Fond d\'écran</string>
     <string name="choice_background_black">Noir</string>
     <string name="choice_background_graphite">Graphite</string>

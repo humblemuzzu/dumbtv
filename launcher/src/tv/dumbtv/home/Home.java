@@ -911,6 +911,9 @@ public final class Home extends Activity {
 
     private void apply() {
         applied = cfg.version();
+        int keepOn = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        if ("on".equals(cfg.get(Config.KEEP_SCREEN_ON))) getWindow().addFlags(keepOn);
+        else getWindow().clearFlags(keepOn);
         int accent = cfg.accent();
         boolean icons = iconChips();
         for (TextView c : chips) {

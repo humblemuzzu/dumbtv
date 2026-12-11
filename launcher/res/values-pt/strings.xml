@@ -118,6 +118,9 @@
     <string name="choice_idle_input">Alternar para entrada inicial após</string>
     <string name="choice_idle_input_off">Desativado</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
+    <string name="choice_keep_screen_on">Manter a tela ligada enquanto a tela inicial estiver visível</string>
+    <string name="choice_keep_screen_on_off">Desativado</string>
+    <string name="choice_keep_screen_on_on">Ativado</string>
     <string name="choice_background">Fundo</string>
     <string name="choice_background_black">Preto</string>
     <string name="choice_background_graphite">Grafite</string>

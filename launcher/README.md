@@ -135,6 +135,8 @@ opens Amazon's Live TV on the last channel watched, with its guide and channel u
 down, or its channel scan when no channels are set up yet. It is not affected by
 **Open inputs with**, and hides, renames and moves like any other input.
 
+**Options › Keep screen on while Home is showing** (off by default) prevents the display from timing out while Home is visible. Open another app and its normal idle behaviour applies. This does not change the device's sleep settings.
+
 ### Open an input on wake or when idle
 
 For a TV that mostly shows one source (a Chromecast, a cable box):
@@ -248,6 +250,8 @@ labels=focus
 clock=auto
 # off on
 memory=off
+# off on (Home screen only)
+keep_screen_on=off
 # on off
 inputs=on
 # auto tv home
