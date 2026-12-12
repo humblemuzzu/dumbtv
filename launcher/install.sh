@@ -157,6 +157,9 @@ sh_ appops write-settings >/dev/null 2>&1 || true
 if [[ $dev_sdk -lt 28 ]]; then
   set_guard ""
   sh_ appops set $PKG GET_USAGE_STATS allow
+  # The Keeper's first start at cold boot has no Home task to move to front yet, so it
+  # launches through an alarm; min_futurity=0 keeps that alarm from the 5 s clamp.
+  set_futurity on
   start_home $PKG/.Home
   sleep 3
   if ! grep -q 'isForeground=true' <<<"$(sh_ dumpsys activity services $PKG 2>/dev/null)"; then

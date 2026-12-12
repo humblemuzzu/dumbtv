@@ -266,14 +266,13 @@ fi
 
 if [[ $LAUNCHER == 0 ]]; then
   printf '%-10s %-38s %s\n' skip alarm "LAUNCHER=0, not checked"
-elif [[ $SDK -lt 28 ]]; then
-  printf '%-10s %-38s %s\n' skip alarm "Fire OS 6 Keeper uses moveTaskToFront"
 else
-  # dumbtv home needs this to answer HOME immediately; an update can drop it.
+  # Dumbtv home needs this to answer HOME immediately, and on Fire OS 6 for the
+  # Keeper's first start at cold boot; an update can drop it.
   if [[ $futurity == 0 ]]; then
     printf '%-10s %-38s %s\n' ok alarm "min_futurity=0"
   else
-    printf '%-10s %-38s %s\n' warn alarm "missing min_futurity=0 (HOME is slower, still works)"
+    printf '%-10s %-38s %s\n' warn alarm "missing min_futurity=0 (the launch is slower, still works)"
   fi
 fi
 

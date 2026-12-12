@@ -47,7 +47,8 @@ class FuturityTest(unittest.TestCase):
                 self.assertNotIn("global/dumbtv_min_futurity", settings)
 
     def test_an_earlier_value_is_kept_and_put_back(self):
-        for sdk, key, before in ((28, "global/alarm_manager_constants", "min_futurity=3000"),
+        for sdk, key, before in ((25, "global/alarm_manager_constants", "min_futurity=3000"),
+                                 (28, "global/alarm_manager_constants", "min_futurity=3000"),
                                  (34, "config/alarm_manager/min_futurity", "3000")):
             with self.subTest(sdk=sdk):
                 settings, _ = self.run_steps(sdk, {key: before}, "on", "on")

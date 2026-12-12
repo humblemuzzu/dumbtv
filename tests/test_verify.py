@@ -291,6 +291,18 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn('ok         alarm', result.stdout)
 
+    def test_fire_os_6_keeper_first_start_needs_min_futurity(self):
+        # SDK 25: the Keeper's cold-boot first start launches through an alarm, so
+        # the check reports it instead of skipping; missing stays a warning.
+        keeper = {'dumpsys activity services tv.dumbtv.home': {'out': 'isForeground=true'}}
+        result, _ = self.run_verify('', sdk='25', alarms='min_futurity=0', extra=keeper)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('ok         alarm', result.stdout)
+        result, _ = self.run_verify('', sdk='25', alarms='other=1', extra=keeper)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn('warn       alarm', result.stdout)
+        self.assertIn('missing min_futurity=0', result.stdout)
+
     def test_a_futurity_that_only_starts_with_zero_is_not_zero(self):
         result, _ = self.run_verify(self.modern(LABEL), sdk='30', alarms='min_futurity=05000')
         self.assertEqual(result.returncode, 1)

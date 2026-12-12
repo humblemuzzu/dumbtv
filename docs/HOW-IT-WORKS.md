@@ -122,8 +122,11 @@ only and reads no screen content.
 **Fire OS 6: a foreground service, `Keeper`.** Fire OS 6.7 refuses third-party
 accessibility services. `Keeper` reads the foreground app from UsageStats and calls
 `moveTaskToFront` when Amazon's home appears. That is not an activity launch, so
-the 5 s delay does not apply. Its usage-access and task-order permissions are
-capped at Android 8.1, so Fire OS 7 and 8 never see them.
+the 5 s delay does not apply to that path. The first start after a cold boot is the
+exception: no dumbtv home task exists yet, so `Keeper` launches it through an alarm
+(`AlarmManager.setExact`). `launcher/install.sh` sets `min_futurity=0` for that too,
+so Android does not hold the alarm back by 5 s. Its usage-access and task-order
+permissions are capped at Android 8.1, so Fire OS 7 and 8 never see them.
 
 **Keeping the filter running: `Filter`.** Android does not restart a VPN whose
 process was killed, so after lmkd kills personalDNSfilter under memory pressure
