@@ -232,6 +232,18 @@ and prints the pull-request commands.
 ## Working on the code
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the checks to run before a pull request. In
-short: `python3 -m unittest discover -s tests`, `python3 catalog/validate.py`, and
-`bash -n` on every script. The tests run the scripts against a pretend TV
-(`tests/fake_tv.py`) and never touch a real one.
+short: `python3 tests/run.py`, `python3 catalog/validate.py`, and `bash -n` on every
+script. The tests run the scripts against a pretend TV (`tests/fake_tv.py`) and
+never touch a real one.
+
+Keep offline tests fast and parallel-safe (`tests/test_hygiene.py` and `tests/run.py`
+enforce this):
+
+- Always pass `PATH=fast_path(...)` from `tests._fast` when testing scripts that call
+  `sleep`, so fake-TV runs never wait on wall-clock sleeps (real-TV scripts keep their
+  normal sleeps).
+- Use `FakeAdbServer` from `tests._fast` for tests that make many fake-ADB calls
+  instead of spawning a new `python3` process per call.
+- Keep all files inside `tempfile.TemporaryDirectory()` so tests run in parallel
+  across cores, and never add `time.sleep(>=1)` or un-shimmed sleeps to fakes.
+- Any single test over 20 s fails `tests/run.py` in CI.

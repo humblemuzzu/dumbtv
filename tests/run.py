@@ -34,6 +34,7 @@ def main():
     heavy = ("test_report", "test_restore", "test_debloat", "test_verify", "test_dnsfilter", "test_appui")
     cases.sort(key=lambda c: next((i for i, h in enumerate(heavy) if h in c.id()), len(heavy)))
     workers = min(len(cases) or 1, os.cpu_count() or 4)
+    budget = float(os.environ.get("DUMBTV_TEST_MAX_S", "20"))
     t0 = time.monotonic()
     failures, errors = [], []
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -44,6 +45,9 @@ def main():
                 failures.extend(res.failures)
                 errors.extend(res.errors)
                 status = "ERROR" if res.errors else "FAIL"
+            elif dt > budget:
+                failures.append((case, f"Test took {dt:.2f}s (budget {budget:.0f}s); use fast_path() / FakeAdbServer"))
+                status = "SLOW"
             else:
                 status = "ok"
             if verbose or status != "ok":
