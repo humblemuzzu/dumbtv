@@ -83,11 +83,13 @@ adb shell settings put secure accessibility_enabled 0
 ### Amazon's home shows for about five seconds before dumbtv home
 
 The `min_futurity=0` alarm setting was lost (an update or a settings reset). Check
-with `adb shell settings get global alarm_manager_constants` (Fire OS 7 and 8), or
+with `adb shell settings get global alarm_manager_constants` (Fire OS 6, 7 and 8), or
 `adb shell device_config get alarm_manager min_futurity` on a Fire TV built on
 Android 12 or later, then run `./scripts/launcher.sh -y`. With it set, HOME shows
-about 0.3 s of black. Fire OS 6 does not use this setting: its Keeper moves the
-home screen to the front without an alarm.
+about 0.3 s of black. On Fire OS 6 the Keeper's HOME press needs no alarm — it
+`moveTaskToFront`s the home task — but its first start after a cold boot, before a
+dumbtv home task exists, launches through `AlarmManager.setExact`;
+`min_futurity=0` keeps that alarm from Android's 5 s clamp.
 
 ### Settings bounces back to the home screen
 
@@ -323,6 +325,16 @@ A host it needs is blocked. Remove that exact host from
 needs its video CDN and Amazon's push service: answer yes to Prime in
 `configure.sh` (`PRIME=1`, the default) and both stay reachable.
 
+### Hulu or another Appstore app says you are signed out of the Appstore
+
+Signing back in fails too. Apps bought or licensed through the Amazon Appstore
+check the account through it, and the Appstore reads the account from
+`dcape-na.amazon.com`. Older block lists blocked that host. It can take days to
+show, while the Appstore still has the account cached. The log shows
+`Could not call DCAS Service` and `GetAttributeCASAuthenticationException`, and
+the app crashes with `ActivityNotFoundException ... AuthActivityToAliasInManifest`.
+Update this repository and run `./scripts/dnsfilter.sh -y`.
+
 ### The clock is wrong on Fire OS 6 or 8
 
 Fire OS 6 syncs its clock over the active network, which is the DNS-only VPN. A Fire
@@ -334,7 +346,17 @@ weeks behind and never set it while the filter ran (#196).
 Every app running as the system user then bypasses it too, so it is off by default.
 Fire OS 7 sets its clock through the filter, and the setting is ignored there.
 
-Without it, give the TV an NTP server by address, which needs no lookup:
+On Fire OS 6, `SYSTEM_DNS=1` is the fix. Setting Android's `ntp_server` does
+nothing there: Fire OS 6 sets its clock from Amazon's own `TimeService`, which
+asks `ftv-smp.ntp-fireos.com` and then `kindle-time.amazon.com` and ignores that
+setting. With the filter on, both names resolve (`ALLOWED` in the filter's log) but
+the queries fail (`TimeService.ntp: NTP query failed`, then `TimeService.http: HTTP
+query failed`) until `SYSTEM_DNS=1` lets them past the tunnel. Seen on a Fire TV
+Stick 4K (AFTMM, NS6711) that had lost power: the clock came back 3½ days behind,
+and Plex's Live TV guide crashed with `GL errors!` until the clock was right.
+
+On other Android-based TVs that read `ntp_server`, a time server given by address
+avoids the bypass, since it needs no lookup:
 `adb shell settings put global ntp_server <address>`, for example a time server on
 your own network. Not the router's address: the filter routes that into its tunnel,
 which only carries DNS. `adb shell settings delete global ntp_server` undoes it.
