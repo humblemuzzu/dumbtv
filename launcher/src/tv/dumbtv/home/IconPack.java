@@ -145,7 +145,8 @@ final class IconPack {
 
     private Drawable load(int id) {
         try {
-            return res.getDrawable(id, null);
+            Drawable d = Catalog.decodeRes(res, id, 480, 270);
+            return d != null ? d : res.getDrawable(id, null);
         } catch (RuntimeException e) {
             return null;
         }

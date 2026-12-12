@@ -6,13 +6,19 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.TypedValue;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,30 +73,97 @@ final class Catalog {
      */
     static void art(Context c, Item it, boolean cornerIcon, Drawable replacement) {
         if (it.info == null) return;
-        PackageManager pm = c.getPackageManager();
         boolean wide = replacement != null && isWide(replacement);
-        it.banner = wide ? replacement : replacement == null ? it.info.loadBanner(pm) : null;
+        it.banner = wide ? replacement : replacement == null ? loadBanner(c, it.info) : null;
         it.icon = replacement != null && !wide ? replacement
                 : it.banner == null || cornerIcon ? sharpIcon(c, it.info) : null;
+    }
+
+    /** Power-of-two sample size that keeps both dimensions at or above {@code maxW}x{@code maxH}. */
+    static int sampleSize(int w, int h, int maxW, int maxH) {
+        int sample = 1;
+        while (w / (sample * 2) >= maxW && h / (sample * 2) >= maxH) sample *= 2;
+        return sample;
+    }
+
+    /**
+     * Decodes a raster drawable at no more than tile size and without density upscaling (#246):
+     * a 1080p banner in mdpi drawable/ would otherwise upscale to 4K (~33 MB in Java heap on
+     * Fire OS 6). Returns null for XML/vector/9-patch drawables so callers fall back to Android.
+     */
+    static Drawable decodeRes(Resources r, int id, int maxW, int maxH) {
+        if (id == 0) return null;
+        TypedValue tv = new TypedValue();
+        try {
+            r.getValue(id, tv, true);
+        } catch (Resources.NotFoundException e) {
+            return null;
+        }
+        CharSequence path = tv.string;
+        if (path == null) return null;
+        String name = path.toString();
+        if (name.endsWith(".xml") || name.endsWith(".9.png")) return null;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        o.inScaled = false;
+        try (InputStream in = r.openRawResource(id, tv)) {
+            BitmapFactory.decodeStream(in, null, o);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+        if (o.outWidth <= 0 || o.outHeight <= 0) return null;
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = sampleSize(o.outWidth, o.outHeight, maxW, maxH);
+        try (InputStream in = r.openRawResource(id, tv)) {
+            Bitmap b = BitmapFactory.decodeStream(in, null, o);
+            return b == null ? null : new BitmapDrawable(r, b);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static Drawable loadBanner(Context c, ActivityInfo ai) {
+        PackageManager pm = c.getPackageManager();
+        int res = ai.banner != 0 ? ai.banner : ai.applicationInfo.banner;
+        if (res != 0) {
+            try {
+                Drawable d = decodeRes(pm.getResourcesForApplication(ai.applicationInfo), res, 480, 270);
+                if (d != null) return d;
+            } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+                // fall through to the system's choice
+            }
+        }
+        return ai.loadBanner(pm);
+    }
+
+    private static Drawable cap(Resources r, Drawable d, int max) {
+        if (!(d instanceof BitmapDrawable)) return d;
+        Bitmap b = ((BitmapDrawable) d).getBitmap();
+        if (b == null) return d;
+        int w = b.getWidth(), h = b.getHeight();
+        if (w <= max && h <= max) return d;
+        float s = Math.min(max / (float) w, max / (float) h);
+        return new BitmapDrawable(r, Bitmap.createScaledBitmap(b,
+                Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), true));
     }
 
     /**
      * The app's icon at the highest density it ships rather than the TV's own (xhdpi on a 1080p
      * Fire TV): tiles draw icons larger than a launcher grid would, and the xhdpi bitmap blurs
-     * when it is scaled up.
+     * when it is scaled up. Oversized bitmaps are capped to tile-icon size.
      */
     static Drawable sharpIcon(Context c, ActivityInfo ai) {
         int res = ai.getIconResource();
         if (res != 0) {
             try {
-                Drawable d = c.getPackageManager().getResourcesForApplication(ai.applicationInfo)
-                        .getDrawableForDensity(res, DisplayMetrics.DENSITY_XXXHIGH, null);
-                if (d != null) return d;
+                Resources r = c.getPackageManager().getResourcesForApplication(ai.applicationInfo);
+                Drawable d = r.getDrawableForDensity(res, DisplayMetrics.DENSITY_XXXHIGH, null);
+                if (d != null) return cap(r, d, 256);
             } catch (PackageManager.NameNotFoundException | Resources.NotFoundException e) {
                 // fall through to the system's choice
             }
         }
-        return ai.loadIcon(c.getPackageManager());
+        return cap(c.getResources(), ai.loadIcon(c.getPackageManager()), 256);
     }
 
     /** TV banners are 16:9; anything clearly wider than tall is drawn across the whole tile. */
