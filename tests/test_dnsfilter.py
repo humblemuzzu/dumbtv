@@ -38,7 +38,7 @@ cp "$FAKE_CURL_DIR/${1##*/}" "$out"
 
 
 class RouteTest(unittest.TestCase):
-    def run_filter(self, props, sdk=28, conf="", feed=FEED, version=1506103):
+    def run_filter(self, props, sdk=28, conf="", feed=FEED, version=1506103, extra_state=None):
         """Runs dnsfilter.sh; returns the result and the dnsfilter.conf it pushed, if any."""
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
@@ -51,14 +51,17 @@ class RouteTest(unittest.TestCase):
             (bin_dir / "curl").write_text(CURL)
             (bin_dir / "curl").chmod(0o755)
             state = tmp / "state.json"
-            state.write_text(json.dumps({
+            body = {
                 "packages": {"dnsfilter.android": {"system": False, "enabled": True}},
                 "versions": {"dnsfilter.android": version},
                 "routes": f"default via {GATEWAY} dev wlan0 table 1003 proto static",
                 "props": props,
                 "sdk": sdk,
                 "pushed": str(tmp / "pushed"),
-            }))
+            }
+            if extra_state:
+                body.update(extra_state)
+            state.write_text(json.dumps(body))
             log = tmp / "commands.log"
             log.touch()
             (tmp / "dumbtv.conf").write_text(conf)
@@ -188,6 +191,16 @@ class RouteTest(unittest.TestCase):
         # A Fire OS 8 stick never set its clock behind the filter (#196); Fire OS 7 does.
         self.assertEqual(self.whitelist(30, "SYSTEM_DNS=1\n"), ["androidAppWhiteList = android"])
         self.assertEqual(self.whitelist(28, "SYSTEM_DNS=1\n"), ["androidAppWhiteList = <none>"])
+
+    def test_visible_but_unwritable_android_data_uses_android11_fallback(self):
+        # On some Fire OS 8 builds test -d $DIR succeeds while writes fail with Permission denied (#253).
+        result, conf = self.run_filter({"net.dns1": GATEWAY}, sdk=30,
+                                       extra_state={"unwritable_data": True, "no_backup": True})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIsNone(conf)
+        self.assertNotIn("push of dnsfilter.conf failed", result.stderr)
+        self.assertIn("one manual step", result.stdout)
+        self.assertNotIn("am force-stop dnsfilter.android", self.commands)
 
 
 if __name__ == "__main__":

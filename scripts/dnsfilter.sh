@@ -343,6 +343,27 @@ manual_steps() {
   note "shows how to drive it over adb. DNS_UPSTREAM and the routing settings do not reach the app this way."
 }
 
+# Android 11+ fallback when Android/data is hidden or unwritable over adb (#253).
+setup_without_push() {
+  if restore_into_app; then
+    restored=1
+    note "config and list are in the app's folder"
+    # The restore cleared the app's data and stopped the app. The VPN consent and the
+    # Doze exemption are kept outside that data; setting them again costs nothing.
+    acmd appops set $PKG ACTIVATE_VPN allow >/dev/null
+    acmd dumpsys deviceidle whitelist +$PKG >/dev/null
+  elif configure_in_app; then
+    restored=1
+    drop_old_lists "$SAVED_LIST"
+    note "the app loaded the list ($(grep -c . "$LIST") entries) from $MEDIA"
+    dev input keyevent KEYCODE_HOME >/dev/null
+  else
+    note "personalDNSfilter could not be set up from adb"
+    manual_steps
+    exit 0
+  fi
+}
+
 step "push"
 restored=0
 if [[ $DRY_RUN == 0 ]]; then
@@ -364,31 +385,25 @@ if [[ $DRY_RUN == 0 ]]; then
   # DNSFilterManager.writeDownloadInfoFile: "<entries>\n<millis>\n".
   # %s000 avoids %N, which macOS date(1) lacks.
   printf '%s\n%s000\n' "$(grep -c . "$LIST")" "$(date +%s)" > "$WORK/dld_cnt.txt"
-  if ! dev "test -d $DIR" >/dev/null 2>&1 && [[ $SDK -ge 30 ]]; then
-    if restore_into_app; then
-      restored=1
-      note "config and list are in the app's folder"
-      # The restore cleared the app's data and stopped the app. The VPN consent and the
-      # Doze exemption are kept outside that data; setting them again costs nothing.
-      acmd appops set $PKG ACTIVATE_VPN allow >/dev/null
-      acmd dumpsys deviceidle whitelist +$PKG >/dev/null
-    elif configure_in_app; then
-      restored=1
-      drop_old_lists "$SAVED_LIST"
-      note "the app loaded the list ($(grep -c . "$LIST") entries) from $MEDIA"
-      dev input keyevent KEYCODE_HOME >/dev/null
-    else
-      note "personalDNSfilter could not be set up from adb"
-      manual_steps
-      exit 0
-    fi
+  # Some Fire OS 8 builds let adb see DIR with test -d while refusing writes (#253), so
+  # probe writability before taking the direct-push path.
+  if [[ $SDK -ge 30 ]] && ! dev "test -d $DIR && touch $DIR/.dumbtv-probe && rm -f $DIR/.dumbtv-probe" >/dev/null 2>&1; then
+    setup_without_push
   fi
 fi
 if [[ $DRY_RUN == 0 && $restored == 0 ]]; then
   dev "test -d $DIR" >/dev/null 2>&1 || die "the app did not create $DIR — is it installed?"
   dev "am force-stop $PKG" >/dev/null 2>&1
   sleep 2
-  "$ADB" -s "$SERIAL" push "$CONF_OUT" "$DIR/dnsfilter.conf" | tail -1 || die "push of dnsfilter.conf failed"
+  if ! "$ADB" -s "$SERIAL" push "$CONF_OUT" "$DIR/dnsfilter.conf" | tail -1; then
+    if [[ $SDK -ge 30 ]]; then
+      setup_without_push
+    else
+      die "push of dnsfilter.conf failed"
+    fi
+  fi
+fi
+if [[ $DRY_RUN == 0 && $restored == 0 ]]; then
   # A stale index makes the app keep serving the previous list. The marker must exist:
   # the app's rebuild ends by deleting IDX_OUTDATED and throws if it is not there.
   dev "rm -rf $DIR/FILTERHOSTS.TXT.idx; touch $DIR/IDX_OUTDATED" >/dev/null 2>&1

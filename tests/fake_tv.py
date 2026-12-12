@@ -42,6 +42,10 @@ if len(args) == 5 and args[0] == '-s' and args[2] == 'install' and 'installs' in
     print('Success')
     sys.exit(0)
 if len(args) == 5 and args[0] == '-s' and args[2] == 'push' and 'pushed' in state:
+    if state.get('unwritable_data') and '/Android/data/' in args[4]:
+        print(f"adb: error: failed to copy '{args[3]}' to '{args[4]}': couldn't create file: Permission denied",
+              file=sys.stderr)
+        sys.exit(1)
     # Keeps a copy of each pushed file, so a test can read what reached the TV.
     Path(state['pushed']).mkdir(parents=True, exist_ok=True)
     Path(state['pushed'], Path(args[4]).name).write_bytes(Path(args[3]).read_bytes())
@@ -175,6 +179,14 @@ elif words[:2] == ['am', 'start'] and '-p' in words and 'LEANBACK_LAUNCHER' in c
         print(f'Starting: Intent {{ act=android.intent.action.MAIN pkg={name} }}')
     else:
         print('Error: Activity not started, unable to resolve Intent')
+elif state.get('unwritable_data') and 'touch /sdcard/Android/data/' in command:
+    print('touch: Permission denied', file=sys.stderr)
+    sys.exit(1)
+elif state.get('unwritable_data') and command.startswith('grep -c . /sdcard/Android/media/'):
+    target = Path(state['pushed'], Path(words[-1]).name)
+    print(sum(1 for line in target.read_text().splitlines() if line) if target.exists() else 0)
+elif state.get('no_backup') and command == 'service check backup':
+    print('Service backup: not found')
 elif command == 'ps -A -o NAME':
     print('NAME')
 elif command == 'dumpsys activity activities':
