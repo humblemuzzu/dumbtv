@@ -166,7 +166,7 @@ every model with its menu paths and quirks.
 
 | Device | Fire OS | Status | Tested by |
 |---|---|---|---|
-| [Fire TV Stick 4K, 1st gen (AFTMM)](catalog/devices/fireos-amazon-aftmm.yaml) | 6.7 | tested | [@niz-coder](https://github.com/niz-coder), [@JonnyTech](https://github.com/JonnyTech) |
+| [Fire TV Stick 4K, 1st gen (AFTMM)](catalog/devices/fireos-amazon-aftmm.yaml) | 6.7 | tested | [@niz-coder](https://github.com/niz-coder), [@JonnyTech](https://github.com/JonnyTech), [@happyed19](https://github.com/happyed19) |
 | [Fire TV Stick 4K, 1st gen (AFTMM), NS6711](catalog/devices/fireos-amazon-aftmm-ns6711.yaml) | 6.7 | tested | [@chz007](https://github.com/chz007) |
 | [Insignia Fire TV Edition (AFTEAMR311)](catalog/devices/fireos-insignia-afteamr311.yaml) | 6.7 | tested | [@gtalusan](https://github.com/gtalusan) |
 | [Toshiba 50LF621U19, 55LF711U20 Fire TV Edition (AFTKMST12)](catalog/devices/fireos-toshiba-aftkmst12.yaml) | 6.7 | tested | [@ryanlucht](https://github.com/ryanlucht), [@zekesax](https://github.com/zekesax) |
@@ -192,8 +192,10 @@ every model with its menu paths and quirks.
 | [Fire TV Stick, 3rd gen (AFTSSS)](catalog/devices/fireos-amazon-aftsss.yaml) | 7.7 | tested | [@B3NR1S](https://github.com/B3NR1S), [@jgcoronado](https://github.com/jgcoronado), [@Zarafos](https://github.com/Zarafos) |
 | [Fire TV Stick, 3rd gen (AFTSSS), PS7718.5828N](catalog/devices/fireos-amazon-aftsss-ps7718.yaml) | 7.7 | tested | [@chz007](https://github.com/chz007) |
 | [Hisense Fire TV (AFTHA001), PS7717.5746N](catalog/devices/fireos-hisense-aftha001-ps7717.yaml) | 7.7 | tested | [@mrbell321](https://github.com/mrbell321) |
+| [Insignia Fire TV Edition (AFTMD002), PS7718.5826N](catalog/devices/fireos-insignia-aftmd002.yaml) | 7.7 | tested | [@dkneeland](https://github.com/dkneeland) |
 | [Ember 55, Fire TV Omni Mini-LED (AFTOMNA003)](catalog/devices/fireos-amazon-aftomna003.yaml) | 8.0 | tested | [@zaco-tm](https://github.com/zaco-tm) |
 | [Fire TV Stick 4K Max, 2nd gen (AFTKRT)](catalog/devices/fireos-amazon-aftkrt.yaml) | 8.1 | tested | [@gerardo-galvez-hl](https://github.com/gerardo-galvez-hl), [@derkstample](https://github.com/derkstample), [@aboubakrine](https://github.com/aboubakrine), [@s-razaq](https://github.com/s-razaq), [@OrionGarcia20](https://github.com/OrionGarcia20), [@owenwortmannrecipe](https://github.com/owenwortmannrecipe) |
+| [Fire TV Stick 4K Max, 2nd gen (AFTKRT), RS8160.3380N](catalog/devices/fireos-amazon-aftkrt-rs8160.yaml) | 8.1 | tested | [@IPhil04](https://github.com/IPhil04) |
 | [Fire TV Stick 4K Plus (AFTMA08C15)](catalog/devices/fireos-amazon-aftma08c15.yaml) | 8.1 | tested | [@edrmundy](https://github.com/edrmundy) |
 | [Fire TV Stick 4K Plus (AFTMA08C15), RS8186.3977N](catalog/devices/fireos-amazon-aftma08c15-rs8186.yaml) | 8.1 | tested | [@ocruze](https://github.com/ocruze) |
 | [Fire TV Edition television (AFTOLCBC82)](catalog/devices/fireos-amazon-aftolcbc82.yaml) | 8.1 | tested | [@koconnorgit](https://github.com/koconnorgit), [@iotemylabs](https://github.com/iotemylabs), [@gmckeever](https://github.com/gmckeever) |
@@ -202,7 +204,8 @@ every model with its menu paths and quirks.
 | [Amazon AFTNA1322D](catalog/devices/fireos-amazon-aftna1322d.yaml) | 8.1 | tested | [@1xretr0](https://github.com/1xretr0) |
 | [Xiaomi TV F Pro 75 Fire TV (AFTBR92D74)](catalog/devices/fireos-xiaomi-aftbr92d74.yaml) | 8.1 | tested | [@Jeff909Dev](https://github.com/Jeff909Dev) |
 | [Bush 43USF26 Freely Fire TV Edition (AFTSH3F7EF)](catalog/devices/fireos-bush-aftsh3f7ef.yaml) | 8.1 | tested | [@oddeyed](https://github.com/oddeyed) |
-| [Hisense 65U65SFC Pro Fire TV Edition (AFTCIBFBD1)](catalog/devices/fireos-hisense-aftcibfbd1.yaml) | 8.1 | tested | [@sonofamitch86](https://github.com/sonofamitch86), [@jjwright8](https://github.com/jjwright8) |
+| [Hisense 65U65SFC, 75U65SFC Pro Fire TV Edition (AFTCIBFBD1)](catalog/devices/fireos-hisense-aftcibfbd1.yaml) | 8.1 | tested | [@sonofamitch86](https://github.com/sonofamitch86), [@jjwright8](https://github.com/jjwright8), [@thesmackdown](https://github.com/thesmackdown) |
+| [Insignia 50" and 55" F50 (AFTHY7ABBA)](catalog/devices/fireos-insignia-afthy7abba.yaml) | 8.1 | tested | [@dave137-beep](https://github.com/dave137-beep), [@soushiyc](https://github.com/soushiyc) |
 | [TCL 55PF650 Fire TV (AFTMA475B1)](catalog/devices/fireos-tcl-aftma475b1.yaml) | 8.1 | tested | [@nickzocchi](https://github.com/nickzocchi) |
 | [TCL 75Q691F Fire TV (AFTDEC012E)](catalog/devices/fireos-tcl-aftdec012e.yaml) | 8.1 | tested | [@tvenenga](https://github.com/tvenenga) |
 | [Panasonic W95 Fire TV (AFTLAS01)](catalog/devices/fireos-panasonic-aftlas01.yaml) | 8.1 | tested | [@b-siide](https://github.com/b-siide) |
@@ -213,7 +216,6 @@ every model with its menu paths and quirks.
 | [Hisense 58U6HF (AFTHA001)](catalog/devices/fireos-hisense-aftha001.yaml) | 7.7 | partial | [@murilaiooo](https://github.com/murilaiooo) |
 | [Redmi Smart Fire TV 32 (AFTMV00)](catalog/devices/fireos-redmi-aftmv00.yaml) | 7.7 | partial | [@NeutronZero](https://github.com/NeutronZero) |
 | [Fire TV Stick 4K, 2nd gen (AFTKM)](catalog/devices/fireos-amazon-aftkm.yaml) | 8.1 | partial | [@gleesonb](https://github.com/gleesonb), [@humblemuzzu](https://github.com/humblemuzzu) |
-| [Insignia 50" F50 (AFTHY7ABBA)](catalog/devices/fireos-insignia-afthy7abba.yaml) | 8.1 | partial | [@dave137-beep](https://github.com/dave137-beep) |
 | [Fire TV 4-Series 55" EU (AFTNA67200)](catalog/devices/fireos-amazon-aftna67200.yaml) | 8.1 | partial | [@Chartmann96](https://github.com/Chartmann96) |
 | [TCL 50PF650K Freely Fire TV (AFTMA475B1), RS8185](catalog/devices/fireos-tcl-aftma475b1-rs8185.yaml) | 8.1 | partial | [@agentcragg](https://github.com/agentcragg) |
 | [Hisense 58U6HF Fire TV (AFTHA001), PS7715.5585N](catalog/devices/fireos-hisense-aftha001-ps7715.yaml) | 7.7 | untested | [@w3dd1e](https://github.com/w3dd1e) |

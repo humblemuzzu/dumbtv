@@ -1,12 +1,14 @@
 id: fireos-insignia-afthy7abba
-title: "Insignia 50\" F50 Fire TV (NS-50F502NA26, AFTHY7ABBA)"
+title: "Insignia 50\" and 55\" F50 Fire TV (AFTHY7ABBA)"
 contributors:
   - dave137-beep
+  - soushiyc
 platform: fireos
-status: partial
-tested_on: "RS8185.3885N"
+status: tested
+tested_on: "RS8185.3885N (two units)"
 models:
   - "Insignia NS-50F502NA26 F50 series"
+  - "Insignia NS-55F501NA26 F50 series"
   - "AFTHY7ABBA (ginza)"
 adb:
   port: 5555
@@ -32,7 +34,8 @@ quirks:
   - "Why network adb was gone after debloat.sh's reboot: logcat at boot shows AdbDebuggingManager 'Not connected to any wireless network. Not enabling adbwifi.' about two minutes before Wi-Fi came up (slow first boot, load average ~19). adbd started listening on tcp:5555 only when ADB debugging was toggled. Nothing points at a disabled package"
   - "pm list packages -3 is empty: Amazon Luna (com.amazon.spiderpork) and Silk (com.amazon.cloud9) live in /data/app but count as system apps, so naming them in --remove disables them instead of uninstalling them (restore.sh brings them back)"
   - "No stock YouTube (com.amazon.firetv.youtube absent); youtube.sh only installs SmartTube. com.amazon.firebat, com.amazon.franktvinput, com.amazon.tv.livetv and com.amazon.vizzini are not on any list and stayed enabled"
-notes: "Fire OS 8 (RS8185.3885N, Android 11, SDK 30) Insignia F50 TV. Debloat: 50 disabled (incl. Alexa and three named apps), 0 protected, 8 absent, 0 suspect; lockdown starved 6 protected packages; dumbtv home 1.5 and SmartTube 32.56 installed. The DNS filter could not be set up (no backup service, manual fallback could not read the list), so the pass ran with DNSFILTER=0; verify.sh reports all checks passed with the dns and filter checks skipped. A reboot with dumbtv home in place was not tested"
+  - "Second unit, 55\" NS-55F501NA26 on the same build (RS8185.3885N, issue #250): the config-editor fallback in dnsfilter.sh typed the settings and loaded the 407-entry list; self-test passed. Network adb still drops after a reboot until ADB debugging is toggled off and on in Developer Options. A restart came back on dumbtv home 1.13 with the filter tunnel up and verify.sh passing every check"
+notes: "Two units on Fire OS 8 (RS8185.3885N, Android 11, SDK 30). Second unit (55\" NS-55F501NA26): full pass with defaults — 33 packages disabled, DNS filter live (407 entries via config-editor fallback), dumbtv home 1.13 bound across a restart, SmartTube 32.56 installed afterwards, verify.sh all checks passed. First unit (50\" NS-50F502NA26, earlier dumbtv with launcher 1.5 before the config-editor fallback): 50 disabled, DNSFILTER=0."
 verify:
   blocked: data/blocklists/verify-blocked.txt
   allowed: data/blocklists/verify-allowed.txt
