@@ -7,6 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests._fast import FakeAdbServer, fast_path
+from tests.fake_verify_adb import handle as fake_verify_handle
+
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = 'Service[label=dumbtv home button, feedbackType[FEEDBACK_GENERIC]]'
 # The launcher release this repo ships. The launcher on a TV can be older: up to
@@ -76,15 +79,14 @@ class VerifyTests(unittest.TestCase):
         replies.update(extra or {})
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            data, log = tmp / 'responses.json', tmp / 'calls.jsonl'
-            data.write_text(json.dumps(replies))
-            env = dict(os.environ, ADB=str(ROOT / 'tests/fake_verify_adb.py'),
-                       SERIAL='test-tv', CONF=str(tmp / 'absent.conf'),
-                       DNSFILTER=dnsfilter, LAUNCHER=launcher, KEEP_APPS=keep, FAKE_ADB_LOG=str(log),
-                       FAKE_ADB_RESPONSES=str(data))
-            result = subprocess.run(['bash', str(ROOT / 'scripts/verify.sh')],
-                                    env=env, text=True, capture_output=True)
-            calls = [json.loads(line) for line in log.read_text().splitlines()]
+            calls = []
+            with FakeAdbServer(tmp, lambda a: fake_verify_handle(a, replies, calls)) as adb:
+                env = dict(os.environ, ADB=adb,
+                           SERIAL='test-tv', CONF=str(tmp / 'absent.conf'),
+                           DNSFILTER=dnsfilter, LAUNCHER=launcher, KEEP_APPS=keep,
+                           PATH=fast_path())
+                result = subprocess.run(['bash', str(ROOT / 'scripts/verify.sh')],
+                                        env=env, text=True, capture_output=True)
         self.assertNotIn('unexpected command', result.stdout + result.stderr)
         # The fake refuses any command it has no reply for, so nothing else reaches a TV.
         return result, calls

@@ -15,6 +15,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import fast_path
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = (ROOT / "scripts" / "youtube.sh").read_text()
 PINNED = re.search(r"^APK_SHA256=([0-9a-f]{64})$", SCRIPT, re.M).group(1)
@@ -63,7 +65,7 @@ class YouTubeTest(unittest.TestCase):
         (tmp / "dumbtv.conf").write_text("YOUTUBE=1\n")
         env = dict(os.environ, ADB=str(ROOT / "tests" / "fake_tv.py"), ADB_SERIAL="test-tv",
                    FAKE_TV_STATE=str(state), FAKE_TV_LOG=str(log), CONF=str(tmp / "dumbtv.conf"),
-                   REPORT=str(tmp / "report"), PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+                   REPORT=str(tmp / "report"), PATH=fast_path(bin_dir))
         env.pop("YOUTUBE", None)
         result = subprocess.run(["bash", str(ROOT / "scripts" / "youtube.sh"), "-y", *flags],
                                 env=env, capture_output=True, text=True, timeout=120)

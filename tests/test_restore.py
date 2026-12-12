@@ -10,6 +10,9 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import FakeAdbServer, fast_path
+from tests.fake_tv import handle as fake_tv_handle
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -21,7 +24,6 @@ class RestoreTest(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            state = tmp / "state.json"
             hooked = {
                 "secure/enabled_accessibility_services": "tv.dumbtv.home/tv.dumbtv.home.Guard",
                 "secure/accessibility_enabled": "1",
@@ -29,19 +31,17 @@ class RestoreTest(unittest.TestCase):
                 "global/alarm_manager_constants": "min_futurity=0",
                 **(settings or {}),
             }
-            state.write_text(json.dumps({"packages": packages, "settings": hooked,
-                                         "ignores_reboot": ignores_reboot,
-                                         "svc_refused": svc_refused}))
-            log = tmp / "commands.log"
-            log.touch()
+            state = {"packages": packages, "settings": hooked,
+                     "ignores_reboot": ignores_reboot, "svc_refused": svc_refused}
+            commands = []
             (tmp / "dumbtv.conf").write_text("")
-            env = dict(os.environ, ADB=str(ROOT / "tests" / "fake_tv.py"), ADB_SERIAL="test-tv:5555",
-                       FAKE_TV_STATE=str(state), FAKE_TV_LOG=str(log),
-                       CONF=str(tmp / "dumbtv.conf"), REPORT=str(tmp / "report"), BOOT_SECONDS="0",
-                       PM_WRITE_SECONDS="0")
-            result = subprocess.run(["bash", str(ROOT / "scripts" / "restore.sh"), "-y"],
-                                    env=env, capture_output=True, text=True, timeout=120)
-            return result, log.read_text().splitlines(), json.loads(state.read_text())
+            with FakeAdbServer(tmp, lambda a: fake_tv_handle(a, state, commands.append)) as adb:
+                env = dict(os.environ, ADB=adb, ADB_SERIAL="test-tv:5555",
+                           CONF=str(tmp / "dumbtv.conf"), REPORT=str(tmp / "report"), BOOT_SECONDS="0",
+                           PM_WRITE_SECONDS="0", PATH=fast_path())
+                result = subprocess.run(["bash", str(ROOT / "scripts" / "restore.sh"), "-y"],
+                                        env=env, capture_output=True, text=True, timeout=120)
+            return result, commands, state
 
     def test_every_change_reaches_the_tv_before_the_reboot(self):
         result, commands, state = self.run_restore()

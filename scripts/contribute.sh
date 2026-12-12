@@ -54,15 +54,18 @@ ask() { # prompt, default -> stdout
 # Anything that identifies a household never goes in the catalog: IP and MAC
 # addresses, email addresses, and this TV's serial number.
 identifies() {
-  local ip first
+  local s=$1 ip first
+  local ip_re='([0-9]{1,3}\.){3}[0-9]{1,3}'
+  local id_re='([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}|[^[:space:]@]+@[^[:space:]@]+\.[A-Za-z]{2,}'
   # A dotted quad that starts with one digit is a Fire OS version (7.6.9.7), and 127.x
   # and 0.0.0.0 are what a blocked host answers. Any other one is an address.
-  for ip in $(printf '%s' "$1" | grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}'); do
+  while [[ $s =~ $ip_re ]]; do
+    ip=${BASH_REMATCH[0]}
     first=$((10#${ip%%.*}))
     [[ $first -ge 10 && $first != 127 ]] && return 0
+    s=${s#*"$ip"}
   done
-  printf '%s' "$1" | grep -Eq '([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}|[^[:space:]@]+@[^[:space:]@]+\.[A-Za-z]{2,}' ||
-    [[ ${#DEVICE_SERIAL} -ge 6 && $1 == *"$DEVICE_SERIAL"* ]]
+  [[ $1 =~ $id_re ]] || [[ ${#DEVICE_SERIAL} -ge 6 && $1 == *"$DEVICE_SERIAL"* ]]
 }
 clean() {
   local v=$1

@@ -7,20 +7,26 @@ the way Android does after 60 s."""
 import os
 import sys
 import time
-from pathlib import Path
 
-d = Path(os.environ['FAKE_DIR'])
-focus, log, keys = d / 'focus', d / 'log', d / 'keys'
-if not focus.exists():
-    focus.write_text('enc_password')
+d = os.environ['FAKE_DIR']
+focus = os.path.join(d, 'focus')
+log = os.path.join(d, 'log')
+keys = os.path.join(d, 'keys')
+answered = os.path.join(d, 'answered')
+if not os.path.exists(focus):
+    with open(focus, 'w') as f:
+        f.write('enc_password')
 args = sys.argv[1:]
 
 if args[2] == 'restore':
-    for _ in range(300):
-        if (d / 'answered').exists():
+    # Wait up to 15 s for normal tests (they create `answered` immediately); only the
+    # unanswered-timeout test waits for the deadline.
+    ticks = 30 if os.environ.get('TAP_IGNORED') and os.environ.get('TAB_IGNORED') else 1500
+    for _ in range(ticks):
+        if os.path.exists(answered):
             sys.exit(0)
-        time.sleep(0.1)
-    with log.open('a') as f:
+        time.sleep(0.01)
+    with open(log, 'a') as f:
         f.write('I BackupManagerService: Full backup/restore timed out waiting for user confirmation\n')
         f.write('I BackupManagerService: adb restore processing complete.\n')
     sys.exit(0)
@@ -28,17 +34,22 @@ if args[2] == 'restore':
 cmd = ' '.join(args[3:])
 
 
+def read_focus():
+    with open(focus) as f:
+        return f.read()
+
+
 def answer(how):
-    with keys.open('a') as f:
+    with open(keys, 'a') as f:
         f.write(f'ALLOW by {how}\n')
-    with log.open('a') as f:
+    with open(log, 'a') as f:
         if not os.environ.get('REFUSED'):
             f.write('I BackupManagerService: Sig + version match; taking data\n')
         f.write('I BackupManagerService: adb restore processing complete.\n')
-    (d / 'answered').touch()
+    open(answered, 'w').close()
 
 
-if (d / 'answered').exists() and cmd == 'dumpsys window':
+if os.path.exists(answered) and cmd == 'dumpsys window':
     print('  mCurrentFocus=Window{1 u0 tv.dumbtv.home/tv.dumbtv.home.Home}')
 elif cmd.startswith('uiautomator dump'):
     print('<node resource-id="com.android.backupconfirm:id/button_allow" class="android.widget.Button" '
@@ -50,17 +61,24 @@ elif cmd.startswith('input tap'):
 elif cmd == 'dumpsys window':
     print('  mCurrentFocus=Window{1 u0 com.android.backupconfirm/com.android.backupconfirm.BackupRestoreConfirmation}')
 elif cmd == 'dumpsys activity top':
+    cur = read_focus()
     for view in ('enc_password', 'button_deny', 'button_allow'):
-        flags = '.F......' if focus.read_text() == view else '........'
+        flags = '.F......' if cur == view else '........'
         print(f'  android.widget.View{{1 VFED..C.. {flags} 0,0-1,1 #7f04 app:id/{view}}}')
 elif cmd.startswith('input keyevent'):
     key = args[-1]
-    with keys.open('a') as f:
-        f.write(f'{key} {focus.read_text()}\n')
+    cur = read_focus()
+    with open(keys, 'a') as f:
+        f.write(f'{key} {cur}\n')
     if key == 'KEYCODE_TAB' and not os.environ.get('TAB_IGNORED'):
         order = ['enc_password', 'button_deny', 'button_allow']
-        focus.write_text(order[min(order.index(focus.read_text()) + 1, 2)])
-    if key == 'KEYCODE_DPAD_CENTER' and focus.read_text() == 'button_allow':
+        with open(focus, 'w') as f:
+            f.write(order[min(order.index(cur) + 1, 2)])
+    if key == 'KEYCODE_DPAD_CENTER' and cur == 'button_allow':
         answer('OK key')
 elif cmd == 'logcat -d -s BackupManagerService':
-    print(log.read_text() if log.exists() else '')
+    if os.path.exists(log):
+        with open(log) as f:
+            print(f.read())
+    else:
+        print('')

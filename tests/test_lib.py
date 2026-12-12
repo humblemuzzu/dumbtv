@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import fast_path
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,7 +72,7 @@ class RebootWaitTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, ADB=str(ROOT / "tests" / "fake_reboot_adb.sh"), ADB_SERIAL="test-tv",
                        STATE=tmp, REFUSALS=str(refusals), BOOT_SECONDS="0", BOOT_POLL_SECONDS="0",
-                       PM_WRITE_SECONDS="0")
+                       PM_WRITE_SECONDS="0", PATH=fast_path())
             return subprocess.run(
                 ["bash", "-c", 'set -uo pipefail; source "$1"; reboot_wait && echo BOOTED',
                  "bash", str(ROOT / "scripts" / "lib.sh")],

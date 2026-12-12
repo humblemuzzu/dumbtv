@@ -44,8 +44,16 @@ class ArchiveTest(unittest.TestCase):
 class ConfirmTest(unittest.TestCase):
     def restore(self, *switches):
         with tempfile.TemporaryDirectory() as tmp:
+            bin_dir = Path(tmp) / 'bin'
+            bin_dir.mkdir()
+            # Keep a tiny real pause so restore_app_data's PID poll stays synchronized with
+            # fake_restore_adb.py's background restore process without waiting full seconds.
+            sleep_bin = bin_dir / 'sleep'
+            sleep_bin.write_text('#!/bin/sh\nexec /bin/sleep 0.01\n')
+            sleep_bin.chmod(0o755)
             env = dict(os.environ, ADB=str(ROOT / 'tests' / 'fake_restore_adb.py'),
-                       ADB_SERIAL='test-tv', FAKE_DIR=tmp)
+                       ADB_SERIAL='test-tv', FAKE_DIR=tmp,
+                       PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
             env.update({s: '1' for s in switches})
             # dnsfilter.sh runs with pipefail, which breaks `dev ... | grep -q` checks.
             script = ('set -uo pipefail; source "$1/scripts/lib.sh"; source "$1/scripts/appdata.sh"; '

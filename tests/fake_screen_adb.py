@@ -13,16 +13,24 @@ prints the view dump as Android 11 does, with each view's autofill id after its 
 import json
 import os
 import sys
-from pathlib import Path
 
-d = Path(os.environ['FAKE_DIR'])
-state_file = d / 'state.json'
+d = os.environ['FAKE_DIR']
+state_file = os.path.join(d, 'state.json')
 views = os.environ.get('VIEWS', '').split()
-state = json.loads(state_file.read_text()) if state_file.exists() else {
-    'focus': 0, 'checked': os.environ.get('CHECKED', '').split(), 'dumps': 0, 'steal': False}
+if os.path.exists(state_file):
+    with open(state_file) as f:
+        state = json.load(f)
+else:
+    state = {'focus': 0, 'checked': os.environ.get('CHECKED', '').split(), 'dumps': 0, 'steal': False}
 cmd = ' '.join(sys.argv[4:])
-with (d / 'log').open('a') as f:
+with open(os.path.join(d, 'log'), 'a') as f:
     f.write(cmd + '\n')
+
+
+def save():
+    with open(state_file, 'w') as f:
+        json.dump(state, f)
+
 
 if cmd == 'dumpsys backup':
     print(os.environ['BACKUP_FIRST_LINE'])
@@ -40,7 +48,7 @@ elif cmd.startswith('uiautomator dump'):
     state['steal'] = bool(os.environ.get('STEAL_TO')) and 'advancedConfigCheck' not in state['checked']
     if state['dumps'] <= int(os.environ.get('FAILED_DUMPS', '0')):
         print('cat: /sdcard/dumbtv-ui.xml: No such file or directory')
-        state_file.write_text(json.dumps(state))
+        save()
         sys.exit(0)
     print('<?xml version="1.0"?><hierarchy rotation="0">', end='')
     for i, v in enumerate(views):
@@ -57,4 +65,4 @@ elif cmd in ('input keyevent KEYCODE_TAB', 'input keyevent KEYCODE_DPAD_CENTER')
     else:
         v = views[state['focus']]
         state['checked'] = [c for c in state['checked'] if c != v] if v in state['checked'] else state['checked'] + [v]
-state_file.write_text(json.dumps(state))
+save()

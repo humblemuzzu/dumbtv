@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import fast_path
+
 ROOT = Path(__file__).resolve().parents[1]
 VIEWS = 'dnsField advancedConfigCheck enableAddFilter startBtn logOutput'
 
@@ -18,7 +20,8 @@ def run(script, views=VIEWS, backup='Backup Manager is enabled / provisioned / n
         env = dict(os.environ, ADB=str(ROOT / 'tests' / 'fake_screen_adb.py'), SERIAL='test-tv',
                    FAKE_DIR=tmp, VIEWS=views, BACKUP_FIRST_LINE=backup,
                    FAILED_DUMPS=str(failed_dumps), CHECKED=checked,
-                   DIALOG='1' if dialog else '0', STEAL_TO=steal_to, AID='1' if aid else '0')
+                   DIALOG='1' if dialog else '0', STEAL_TO=steal_to, AID='1' if aid else '0',
+                   PATH=fast_path())
         result = subprocess.run(
             ['bash', '-c', 'set -uo pipefail; source scripts/lib.sh; source scripts/appdata.sh; '
              'source scripts/appui.sh; ' + script + '; echo "rc=$?"'],

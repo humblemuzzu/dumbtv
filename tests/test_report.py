@@ -10,6 +10,9 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import FakeAdbServer, fast_path
+from tests.fake_tv import handle as fake_tv_handle
+
 ROOT = Path(__file__).resolve().parents[1]
 
 TVS = {
@@ -23,6 +26,7 @@ class ReportTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         self.report = self.tmp / "report"
+        self._run = 0
         (self.tmp / "dumbtv.conf").write_text("")
 
     def tearDown(self):
@@ -30,23 +34,27 @@ class ReportTest(unittest.TestCase):
 
     def run_script(self, script, tv, *flags):
         spec = TVS[tv]
-        state = self.tmp / f"{tv}.json"
-        if not state.exists():
-            state.write_text(json.dumps({
+        state_path = self.tmp / f"{tv}.json"
+        if not state_path.exists():
+            state = {
                 "packages": {"com.amazon.tv.acr": {"system": True, "enabled": True}},
                 "props": {"ro.product.model": spec["model"], "ro.serialno": spec["serial"]},
                 "settings": {"secure/android_id": spec["android_id"],
                              "global/window_animation_scale": spec["scale"]},
-            }))
-        log = self.tmp / f"{tv}.log"
-        log.touch()
-        env = dict(os.environ, ADB=str(ROOT / "tests" / "fake_tv.py"), ADB_SERIAL="test-tv:5555",
-                   FAKE_TV_STATE=str(state), FAKE_TV_LOG=str(log), CONF=str(self.tmp / "dumbtv.conf"),
-                   REPORT=str(self.report), BOOT_SECONDS="0", PM_WRITE_SECONDS="0")
-        result = subprocess.run(["bash", str(ROOT / "scripts" / script), *flags],
-                                env=env, capture_output=True, text=True, timeout=120)
+            }
+        else:
+            state = json.loads(state_path.read_text())
+        self._run += 1
+        with FakeAdbServer(self.tmp, lambda a: fake_tv_handle(a, state, lambda _: None),
+                           name=f"adb-{self._run}") as adb:
+            env = dict(os.environ, ADB=adb, ADB_SERIAL="test-tv:5555",
+                       CONF=str(self.tmp / "dumbtv.conf"),
+                       REPORT=str(self.report), BOOT_SECONDS="0", PM_WRITE_SECONDS="0", PATH=fast_path())
+            result = subprocess.run(["bash", str(ROOT / "scripts" / script), *flags],
+                                    env=env, capture_output=True, text=True, timeout=120)
+        state_path.write_text(json.dumps(state))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return result.stdout + result.stderr, json.loads(state.read_text())
+        return result.stdout + result.stderr, state
 
     def snapshots(self):
         return {p.parent.name: p.read_text() for p in self.report.glob("*/settings-before-secure.txt")}

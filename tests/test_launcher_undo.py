@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import fast_path
+
 ROOT = Path(__file__).resolve().parents[1]
 GUARD = "tv.dumbtv.home/tv.dumbtv.home.Guard"
 
@@ -24,7 +26,7 @@ class LauncherUndoTest(unittest.TestCase):
             log = tmp / "commands.log"
             log.touch()
             env = dict(os.environ, ADB=str(ROOT / "tests" / "fake_tv.py"), ADB_SERIAL="test-tv",
-                       FAKE_TV_STATE=str(state), FAKE_TV_LOG=str(log))
+                       FAKE_TV_STATE=str(state), FAKE_TV_LOG=str(log), PATH=fast_path())
             result = subprocess.run(["bash", str(ROOT / "launcher" / "install.sh"), "--undo"],
                                     env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -9,6 +9,9 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import FakeAdbServer, fast_path
+from tests.fake_tv import handle as fake_tv_handle
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "fireos"
 
@@ -43,24 +46,22 @@ class DebloatTest(unittest.TestCase):
         packages["com.amazon.device.metrics"] = {"system": True, "enabled": True, "protected": True}
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            state = tmp / "state.json"
-            state.write_text(json.dumps({"packages": packages, "settings": {
-                "secure/screensaver_components": self.AMAZON_DREAM}}))
-            log = tmp / "commands.log"
-            log.touch()
+            state = {"packages": packages, "settings": {
+                "secure/screensaver_components": self.AMAZON_DREAM}}
+            commands = []
             (tmp / "dumbtv.conf").write_text(conf)
-            env = dict(os.environ, ADB=str(ROOT / "tests" / "fake_tv.py"), ADB_SERIAL="test-tv",
-                       FAKE_TV_STATE=str(state), FAKE_TV_LOG=str(log), CONF=str(tmp / "dumbtv.conf"),
-                       REPORT=str(tmp / "report"))
-            env.pop("REMOVE_EXTRA", None)
-            env.pop("KEEP_APPS", None)
-            env.pop("ALEXA", None)
-            result = subprocess.run(
-                ["bash", str(ROOT / "scripts" / "debloat.sh"), "-y", "--no-reboot", *flags],
-                env=env, capture_output=True, text=True,
-            )
+            with FakeAdbServer(tmp, lambda a: fake_tv_handle(a, state, commands.append)) as adb:
+                env = dict(os.environ, ADB=adb, ADB_SERIAL="test-tv",
+                           CONF=str(tmp / "dumbtv.conf"), REPORT=str(tmp / "report"),
+                           PATH=fast_path())
+                env.pop("REMOVE_EXTRA", None)
+                env.pop("KEEP_APPS", None)
+                env.pop("ALEXA", None)
+                result = subprocess.run(
+                    ["bash", str(ROOT / "scripts" / "debloat.sh"), "-y", "--no-reboot", *flags],
+                    env=env, capture_output=True, text=True,
+                )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            commands = log.read_text().splitlines()
             self.commands, self.output = commands, result.stdout + result.stderr
             report = next((tmp / "report").glob("*/debloat.txt"), None)
             self.report = report.read_text().splitlines() if report else None

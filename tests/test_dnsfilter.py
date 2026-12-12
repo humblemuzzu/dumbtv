@@ -9,6 +9,9 @@ import subprocess
 import tempfile
 import unittest
 
+from tests._fast import FakeAdbServer, fast_path
+from tests.fake_tv import handle as fake_tv_handle
+
 ROOT = Path(__file__).resolve().parents[1]
 GATEWAY = "198.51.100.1"
 
@@ -50,8 +53,7 @@ class RouteTest(unittest.TestCase):
             bin_dir.mkdir()
             (bin_dir / "curl").write_text(CURL)
             (bin_dir / "curl").chmod(0o755)
-            state = tmp / "state.json"
-            body = {
+            state = {
                 "packages": {"dnsfilter.android": {"system": False, "enabled": True}},
                 "versions": {"dnsfilter.android": version},
                 "routes": f"default via {GATEWAY} dev wlan0 table 1003 proto static",
@@ -60,25 +62,24 @@ class RouteTest(unittest.TestCase):
                 "pushed": str(tmp / "pushed"),
             }
             if extra_state:
-                body.update(extra_state)
-            state.write_text(json.dumps(body))
-            log = tmp / "commands.log"
-            log.touch()
+                state.update(extra_state)
+            commands = []
             (tmp / "dumbtv.conf").write_text(conf)
-            env = dict(os.environ, ADB=str(ROOT / "tests" / "fake_tv.py"), ADB_SERIAL="test-tv",
-                       FAKE_TV_STATE=str(state), FAKE_TV_LOG=str(log), FAKE_CURL_DIR=str(files),
-                       CONF=str(tmp / "dumbtv.conf"), REPORT=str(tmp / "report"),
-                       PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
-            for name in ("DNS_UPSTREAM", "SYSTEM_DNS", "FILTER_AUTOSTART", "FILTER_ALWAYS_ON",
-                         "DNSFILTER", "PRIME"):
-                env.pop(name, None)
-            result = subprocess.run(
-                ["bash", str(ROOT / "scripts" / "dnsfilter.sh"), "-y", "--no-reboot"],
-                env=env, capture_output=True, text=True, timeout=120,
-            )
+            with FakeAdbServer(tmp, lambda a: fake_tv_handle(a, state, commands.append)) as adb:
+                env = dict(os.environ, ADB=adb, ADB_SERIAL="test-tv",
+                           FAKE_CURL_DIR=str(files),
+                           CONF=str(tmp / "dumbtv.conf"), REPORT=str(tmp / "report"),
+                           PATH=fast_path(bin_dir))
+                for name in ("DNS_UPSTREAM", "SYSTEM_DNS", "FILTER_AUTOSTART", "FILTER_ALWAYS_ON",
+                             "DNSFILTER", "PRIME"):
+                    env.pop(name, None)
+                result = subprocess.run(
+                    ["bash", str(ROOT / "scripts" / "dnsfilter.sh"), "-y", "--no-reboot"],
+                    env=env, capture_output=True, text=True, timeout=120,
+                )
             pushed = tmp / "pushed" / "dnsfilter.conf"
             lines = pushed.read_text().splitlines() if pushed.exists() else None
-            self.commands = log.read_text().splitlines()
+            self.commands = commands
             touched = [c for c in self.commands
                        if c.startswith(("pm ", "appops set", "settings put", "am start"))]
         self.touched = touched
