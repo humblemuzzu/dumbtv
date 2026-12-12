@@ -82,6 +82,11 @@ jobs:
           [ -z "$extra" ] || { echo "the launcher may only request RECEIVE_BOOT_COMPLETED on sdk 28+, found: $extra"; exit 1; }
           n=$(echo "$dump" | grep -c uses-permission || true)
           [ "$n" -le 3 ] || { echo "expected at most the 3 Fire OS 6 permissions, found $n"; exit 1; }
+      - name: HOME guard reads no screen content
+        run: |
+          grep -q 'android:canRetrieveWindowContent="false"' launcher/res/xml/guard.xml || {
+            echo "guard.xml must keep android:canRetrieveWindowContent=\"false\""; exit 1
+          }
 
   scripts:
     runs-on: ubuntu-latest

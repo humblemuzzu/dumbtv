@@ -13,12 +13,19 @@ import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
+
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * Fire OS keeps HOME bound to Amazon's protected launcher and handles the HOME key before any
@@ -45,6 +52,11 @@ import android.view.accessibility.AccessibilityEvent;
  * Waking resumes whatever was on screen without a new window event. If the last window was
  * Amazon's home screen, ours is brought up at once. Amazon's other launcher screens, such as
  * its settings grid, are left alone, as is a wake before any window was seen.
+ *
+ * After a long idle standby Fire OS 7 can raise its home behind the dark panel with no window
+ * event at all (#251): the last window Guard saw is then ours, yet ours is not in front at the
+ * wake. Ours is brought up if it has still not resumed {@link #UNSEEN_WAKE_MS} later. A wake into
+ * an app is left alone: its window was the last one seen.
  */
 public final class Guard extends AccessibilityService {
     static final String AMAZON = "com.amazon.tv.launcher";
@@ -52,6 +64,9 @@ public final class Guard extends AccessibilityService {
     private static final long COVER_MAX_MS = 1500;
     private static final long LAUNCH_FALLBACK_MS = 150;
     private static final long SHOWN_DELAY_MS = Build.VERSION.SDK_INT >= 34 ? 300 : 0;
+    /** Ours normally resumes before the screen-on broadcast; this only waits for a late resume. */
+    private static final long UNSEEN_WAKE_MS = 1000;
+    private static final int TRACE_SIZE = 40;
 
     private static volatile boolean paused;
     private static Guard running;
@@ -64,18 +79,29 @@ public final class Guard extends AccessibilityService {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable uncover = this::uncover;
-    private final Runnable launch = () -> home(this);
+    private final Runnable launch = () -> {
+        clearPreDraw();
+        home(this);
+    };
     private final HomeRetry homeRetry = new HomeRetry();
     private final Runnable retry = this::retryHome;
+    private final Runnable unseenWake = this::unseenWake;
+    private final String[] trace = new String[TRACE_SIZE];
+    private int traceNext;
     private View cover;
+    private ViewTreeObserver.OnPreDrawListener pendingDraw;
     private boolean onAmazonHome;
+    /** The last window seen was our home screen; false until one is seen. */
+    private boolean lastSawHome;
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
             wokeAt = SystemClock.elapsedRealtime();
+            handler.removeCallbacks(unseenWake);
             log("screen on");
             if (Home.inFront) Home.woke();
             else if (!paused && onAmazonHome) launchWhenCovered();
+            else if (!paused && lastSawHome) handler.postDelayed(unseenWake, UNSEEN_WAKE_MS);
         }
     };
 
@@ -100,11 +126,15 @@ public final class Guard extends AccessibilityService {
     static void arrived(Context c) {
         AlarmManager alarms = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         alarms.cancel(launch(c));
+        if (running != null) running.handler.removeCallbacks(running.unseenWake);
     }
 
     /** Called once our home window is on screen. */
     static void shown() {
-        if (running != null) running.uncover();
+        if (running != null) {
+            running.handler.removeCallbacks(running.unseenWake);
+            running.uncover();
+        }
     }
 
     private static PendingIntent launch(Context c) {
@@ -148,6 +178,7 @@ public final class Guard extends AccessibilityService {
     @Override
     public void onDestroy() {
         cancelRetry();
+        clearPreDraw();
         handler.removeCallbacks(uncover);
         handler.removeCallbacks(launch);
         try {
@@ -173,9 +204,11 @@ public final class Guard extends AccessibilityService {
             cancelRetry();
             onAmazonHome = false;
             paused = false;
+            lastSawHome = own && Home.class.getName().contentEquals(cls);
             if (!own) arrived(this);
             return;
         }
+        lastSawHome = false;
         onAmazonHome = cls != null && AMAZON_HOME.contentEquals(cls);
         if (paused || !onAmazonHome) {
             cancelRetry();
@@ -198,9 +231,26 @@ public final class Guard extends AccessibilityService {
         if (delay >= 0) handler.postAtTime(retry, now + delay);
     }
 
+    /** Ours lost the front to a window Guard never saw (#251); bring it back if still not up. */
+    private void unseenWake() {
+        if (running != this || paused || !lastSawHome || onAmazonHome || Home.inFront) return;
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (pm != null && !pm.isInteractive()) return;
+        log("woke behind a window never seen");
+        launchWhenCovered();
+    }
+
     private void cancelRetry() {
         handler.removeCallbacks(retry);
+        handler.removeCallbacks(unseenWake);
         homeRetry.cancel();
+    }
+
+    private void clearPreDraw() {
+        if (pendingDraw != null && cover != null) {
+            cover.getViewTreeObserver().removeOnPreDrawListener(pendingDraw);
+        }
+        pendingDraw = null;
     }
 
     /**
@@ -211,6 +261,7 @@ public final class Guard extends AccessibilityService {
      */
     private void launchWhenCovered() {
         log("bringing dumbtv home up");
+        clearPreDraw();
         handler.removeCallbacks(launch);
         if (cover == null) {
             home(this);
@@ -223,15 +274,16 @@ public final class Guard extends AccessibilityService {
             return;
         }
         final ViewTreeObserver observer = cover.getViewTreeObserver();
-        observer.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+        pendingDraw = new ViewTreeObserver.OnPreDrawListener() {
             @Override
             public boolean onPreDraw() {
-                cover.getViewTreeObserver().removeOnPreDrawListener(this);
+                clearPreDraw();
                 handler.removeCallbacks(launch);
                 home(Guard.this, SHOWN_DELAY_MS);
                 return true;
             }
-        });
+        };
+        observer.addOnPreDrawListener(pendingDraw);
         handler.postDelayed(launch, LAUNCH_FALLBACK_MS);
     }
 
@@ -245,14 +297,34 @@ public final class Guard extends AccessibilityService {
     }
 
     private void uncover() {
+        clearPreDraw();
         handler.removeCallbacks(uncover);
         if (cover != null) cover.setVisibility(View.GONE);
     }
 
-    /** What Guard knew at each step, for `adb logcat -s dumbtv` when HOME lands on Amazon's home. */
+    /**
+     * What Guard knew at each step, for `adb logcat -s dumbtv` and `dumpsys activity service
+     * tv.dumbtv.home/.Guard` (which keeps the last {@link #TRACE_SIZE} lines after logcat wraps).
+     */
     private void log(String what) {
-        Log.i("dumbtv", "guard: " + what + " (amazonHome=" + onAmazonHome + " paused=" + paused
-                + " homeInFront=" + Home.inFront + ")");
+        String msg = "guard: " + what + " (amazonHome=" + onAmazonHome + " paused=" + paused
+                + " homeInFront=" + Home.inFront + " lastSawHome=" + lastSawHome + ")";
+        Log.i("dumbtv", msg);
+        String stamp = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(new Date());
+        synchronized (trace) {
+            trace[traceNext++ % TRACE_SIZE] = stamp + " " + msg;
+        }
+    }
+
+    @Override
+    protected void dump(FileDescriptor fd, PrintWriter writer, String[] args) {
+        synchronized (trace) {
+            int count = Math.min(traceNext, TRACE_SIZE);
+            int start = traceNext - count;
+            for (int i = 0; i < count; i++) {
+                writer.println(trace[(start + i) % TRACE_SIZE]);
+            }
+        }
     }
 
     @Override
