@@ -3,6 +3,7 @@ package tv.dumbtv.home;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.media.tv.TvInputManager;
 import android.os.Bundle;
@@ -14,6 +15,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -26,6 +28,14 @@ import java.util.List;
 /** Every setting is a row: left/right or OK cycles it, and the change is saved at once. */
 public final class Options extends Activity {
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
+    private static final int APPS = 0, APPEARANCE = 1, INPUTS = 2, HOME = 3;
+    private static final int[] TITLES = {R.string.options_group_apps,
+            R.string.options_group_appearance, R.string.options_group_inputs, R.string.options_group_home};
+    private final TextView[] tabs = new TextView[TITLES.length];
+    private final ScrollView[] pages = new ScrollView[TITLES.length];
+    private final LinearLayout[] lists = new LinearLayout[TITLES.length];
+    private final View[] lastFocus = new View[TITLES.length];
+    private int selected;
 
     private final List<Runnable> refreshers = new ArrayList<>();
     private Config cfg;
@@ -35,66 +45,163 @@ public final class Options extends Activity {
         super.onCreate(state);
         cfg = Config.get(this);
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFocusable(false);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setBackgroundColor(0xFF0C0C0E);
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(dp(56), dp(40), dp(56), dp(40));
-        scroll.addView(list);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(48), dp(32), dp(48), dp(28));
+        root.setBackgroundColor(0xFF0C0C0E);
 
         TextView title = Ui.text(this, 30, Ui.TEXT, Ui.LIGHT);
         title.setText(R.string.options);
         title.setPadding(dp(16), 0, 0, dp(20));
-        list.addView(title);
+        root.addView(title);
+        LinearLayout body = new LinearLayout(this);
+        root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout rail = new LinearLayout(this);
+        rail.setOrientation(LinearLayout.VERTICAL);
+        body.addView(rail, new LinearLayout.LayoutParams(0, -1, 1));
+        FrameLayout content = new FrameLayout(this);
+        LinearLayout.LayoutParams pane = new LinearLayout.LayoutParams(0, -1, 2.5f);
+        pane.leftMargin = dp(20);
+        body.addView(content, pane);
+        for (int i = 0; i < TITLES.length; i++) {
+            final int group = i;
+            TextView tab = tabs[i] = label(getString(TITLES[i]));
+            tab.setPadding(dp(16), dp(15), dp(16), dp(15));
+            tab.setFocusable(true);
+            tab.setOnFocusChangeListener((v, has) -> { if (has) select(group); });
+            tab.setOnClickListener(v -> { select(group); enter(); });
+            rail.addView(tab);
+            ScrollView page = pages[i] = new ScrollView(this);
+            page.setFocusable(false);
+            page.setVisibility(View.GONE);
+            LinearLayout rows = lists[i] = new LinearLayout(this);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            page.addView(rows);
+            content.addView(page);
+        }
 
         TvInputManager tv = (TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
         List<Item> inputs = Catalog.inputs(this, tv);
         Config.Choice startup = inputs.isEmpty() ? null : Input.choice(cfg, inputs);
         Config.Choice idle = inputs.isEmpty() ? null : Input.idleChoice(cfg);
 
-        for (Config.Choice c : Config.CHOICES) {
-            list.addView(c == Config.KEEP_SCREEN_ON ? slider(c) : choice(c));
-            if (c == Config.SWITCH && startup != null) {
-                list.addView(choice(startup));
-                if (idle != null) list.addView(choice(idle));
-            }
-        }
+        addChoices(APPS, Config.LAYOUT, Config.POSITION, Config.TILES, Config.TILE_STYLE, Config.TILE_FILL);
         LinearLayout packRow = new LinearLayout(this);
         packRow.setOrientation(LinearLayout.VERTICAL);
-        list.addView(packRow);
+        lists[APPS].addView(packRow);
         // Finding the packs opens every theme app's resources: keep it off the UI thread.
         new Thread(() -> {
             Config.Choice packs = IconPack.choice(IconPack.installed(getPackageManager()),
                     getString(R.string.icon_pack_off), getString(R.string.icon_pack_none));
             runOnUiThread(() -> {
-                if (!isDestroyed()) packRow.addView(choice(packs));
+                if (!isDestroyed()) {
+                    packRow.addView(choice(packs));
+                    refresh();
+                }
             });
         }, "icon-packs").start();
-        list.addView(action(getString(R.string.next_wallpaper), () -> {
+        addChoices(APPS, Config.ORDER, Config.LABELS, Config.ALL_APPS, Config.LIBRARY);
+        lists[APPS].addView(action(getString(R.string.apps_on_home), () -> pick(Catalog.APPS)));
+        lists[APPS].addView(action(getString(R.string.reset_layout), this::reset));
+
+        addChoices(APPEARANCE, Config.ACCENT, Config.CHIPS, Config.CLOCK, Config.MEMORY,
+                Config.BACKGROUND, Config.DIM, Config.ROTATE);
+        lists[APPEARANCE].addView(action(getString(R.string.next_wallpaper), () -> {
             cfg.nextWallpaper();
             refresh();
         }));
-        list.addView(gap());
-        list.addView(action(getString(R.string.apps_on_home), () -> pick(Catalog.APPS)));
-        list.addView(action(getString(R.string.inputs_on_home), () -> pick(Catalog.INPUTS)));
-        list.addView(action(getString(R.string.reset_layout), this::reset));
-        list.addView(action(getString(R.string.export_settings), this::export));
-        list.addView(action(getString(R.string.open_amazon_home), () -> {
+        addChoices(INPUTS, Config.INPUTS, Config.SWITCH);
+        if (startup != null) lists[INPUTS].addView(choice(startup));
+        if (idle != null) lists[INPUTS].addView(choice(idle));
+        lists[INPUTS].addView(action(getString(R.string.inputs_on_home), () -> pick(Catalog.INPUTS)));
+        addChoices(HOME, Config.LOCK, Config.ART);
+        lists[HOME].addView(slider(Config.KEEP_SCREEN_ON));
+        lists[HOME].addView(action(getString(R.string.export_settings), this::export));
+        lists[HOME].addView(action(getString(R.string.open_amazon_home), () -> {
             Guard.amazon(this);
             finish();
         }));
 
         TextView about = Ui.text(this, 13, Ui.FAINT, Ui.MEDIUM);
         about.setLineSpacing(0, 1.4f);
-        about.setPadding(dp(16), dp(28), 0, 0);
+        about.setPadding(dp(16), dp(14), dp(16), dp(14));
+        about.setFocusable(true);
+        refreshers.add(() -> style(about));
         about.setText(getString(R.string.about, cfg.dir + "/" + Config.FILE, Config.WALLPAPERS,
                 "/sdcard/Android/media/" + getPackageName() + "/", Library.FILE, Library.DIR));
-        list.addView(about);
+        lists[HOME].addView(about);
 
-        setContentView(scroll);
+        select(APPS);
+        setContentView(root);
+        tabs[APPS].requestFocus();
         refresh();
+    }
+
+    private void addChoices(int group, Config.Choice... choices) {
+        for (Config.Choice c : choices) lists[group].addView(choice(c));
+    }
+
+    private void select(int group) {
+        selected = group;
+        for (int i = 0; i < tabs.length; i++) {
+            pages[i].setVisibility(i == group ? View.VISIBLE : View.GONE);
+            tabs[i].setSelected(i == group);
+        }
+        styleTabs();
+    }
+
+    private void styleTabs() {
+        for (TextView tab : tabs) Ui.focusStyle(tab, cfg.accent(),
+                tab.isSelected() ? Ui.SURFACE : 0x00000000, dp(10));
+    }
+
+    private void enter() {
+        View target = lastFocus[selected];
+        if (target != null && target.requestFocus()) return;
+        List<View> rows = lists[selected].getFocusables(View.FOCUS_FORWARD);
+        if (!rows.isEmpty()) rows.get(0).requestFocus();
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int key = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        boolean vertical = key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN;
+        View focus = getCurrentFocus();
+        if (tabs[selected] != null && tabs[selected] == focus) {
+            if (key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_DPAD_CENTER
+                    || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                // Wait for release so a held entry key cannot edit the newly focused setting.
+                if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) enter();
+                return true;
+            }
+            if (vertical) {
+                int next = selected + (key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                if (down && next >= 0 && next < tabs.length) tabs[next].requestFocus();
+                return true;
+            }
+        } else if (pages[selected] != null && pages[selected].hasFocus()) {
+            if (vertical) {
+                List<View> rows = lists[selected].getFocusables(View.FOCUS_FORWARD);
+                int next = rows.indexOf(focus) + (key == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                if (down && next >= 0 && next < rows.size()) rows.get(next).requestFocus();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                // Keep native SeekBar/choice editing, but never let focus escape at an endpoint.
+                focus.dispatchKeyEvent(e);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @Override public void onBackPressed() {
+        if (pages[selected].hasFocus()) {
+            lastFocus[selected] = getCurrentFocus();
+            tabs[selected].requestFocus();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
@@ -105,6 +212,7 @@ public final class Options extends Activity {
     }
 
     private void refresh() {
+        styleTabs();
         for (Runnable r : refreshers) r.run();
     }
 
@@ -125,6 +233,7 @@ public final class Options extends Activity {
         Runnable show = () -> {
             boolean focused = row.isFocused();
             String text = Text.name(this, c, cfg.get(c));
+            row.setContentDescription(name.getText() + ": " + text);
             if (c == Config.ACCENT) {
                 SpannableString s = new SpannableString("●  " + text);
                 s.setSpan(new ForegroundColorSpan(cfg.accent()), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -216,6 +325,7 @@ public final class Options extends Activity {
         chevron.setText("›");
         row.addView(chevron);
         row.setOnClickListener(v -> run.run());
+        row.setContentDescription(text);
         refreshers.add(() -> style(row));
         return row;
     }
@@ -226,7 +336,7 @@ public final class Options extends Activity {
         row.setFocusable(true);
         row.setClickable(true);
         row.setPadding(dp(16), dp(14), dp(16), dp(14));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(600), WRAP);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, WRAP);
         lp.bottomMargin = dp(4);
         row.setLayoutParams(lp);
         return row;
@@ -234,8 +344,9 @@ public final class Options extends Activity {
 
     private void style(View row) {
         StateListDrawable bg = new StateListDrawable();
-        bg.addState(new int[] {android.R.attr.state_focused},
-                Ui.round((cfg.accent() & 0x00FFFFFF) | 0x33000000, dp(10)));
+        GradientDrawable focused = Ui.round((cfg.accent() & 0x00FFFFFF) | 0x33000000, dp(10));
+        focused.setStroke(dp(2), cfg.accent());
+        bg.addState(new int[] {android.R.attr.state_focused}, focused);
         bg.addState(new int[0], Ui.round(0x00000000, dp(10)));
         row.setBackground(bg);
     }
@@ -243,12 +354,6 @@ public final class Options extends Activity {
     private TextView label(String text) {
         TextView v = Ui.text(this, 16, Ui.TEXT, Ui.MEDIUM);
         v.setText(text);
-        return v;
-    }
-
-    private View gap() {
-        View v = new View(this);
-        v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(18)));
         return v;
     }
 

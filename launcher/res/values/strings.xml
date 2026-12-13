@@ -7,6 +7,10 @@
 
     <!-- Home screen -->
     <string name="options">Options</string>
+    <string name="options_group_apps">Apps &amp; tiles</string>
+    <string name="options_group_appearance">Appearance</string>
+    <string name="options_group_inputs">Inputs &amp; startup</string>
+    <string name="options_group_home">Home behaviour</string>
     <string name="art">Art</string>
     <string name="settings">Settings</string>
     <string name="row_apps">Apps</string>

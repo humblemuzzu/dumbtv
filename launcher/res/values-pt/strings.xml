@@ -4,6 +4,10 @@
 
     <!-- Home screen -->
     <string name="options">Opções</string>
+    <string name="options_group_apps">Apps e blocos</string>
+    <string name="options_group_appearance">Aparência</string>
+    <string name="options_group_inputs">Entradas e inicialização</string>
+    <string name="options_group_home">Comportamento da tela inicial</string>
     <string name="art">Arte</string>
     <string name="settings">Configurações</string>
     <string name="row_apps">Apps</string>

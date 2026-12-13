@@ -5,6 +5,10 @@
 
     <!-- Pantalla de inicio -->
     <string name="options">Opciones</string>
+    <string name="options_group_apps">Apps y mosaicos</string>
+    <string name="options_group_appearance">Apariencia</string>
+    <string name="options_group_inputs">Entradas y arranque</string>
+    <string name="options_group_home">Comportamiento de la pantalla de inicio</string>
     <string name="art">Arte</string>
     <string name="settings">Ajustes</string>
     <string name="row_apps">Apps</string>

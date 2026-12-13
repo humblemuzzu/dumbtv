@@ -59,7 +59,7 @@ Amazon's settings row for the rest (Display & Sounds, Preferences, Accessibility
 Amazon's own signature to open. Like Options › Open Amazon's home screen, that stays on Amazon's home until
 you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings page as before.
 
-**Options** cycles each setting with ◀ ▶ or OK:
+**Options** shows categories on the left and the selected category’s settings on the right. Press ▲ or ▼ to browse categories, then ▶ or OK to enter one. Within its settings, ◀ or ▶ changes the selected value; OK also cycles it. Press Back to return to the same category.
 
 | Setting | Choices |
 |---|---|
