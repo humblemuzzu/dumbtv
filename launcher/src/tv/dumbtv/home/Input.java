@@ -144,7 +144,7 @@ public final class Input extends Activity {
             values.add(current);
             names.add(cfg.get("name." + current, current));
         }
-        return new Config.Choice(Config.WAKE_INPUT, "Show on startup", "home",
+        return new Config.Choice(Config.WAKE_INPUT, "Start on", "home",
                 values.toArray(new String[0]), names.toArray(new String[0]));
     }
 
@@ -164,7 +164,7 @@ public final class Input extends Activity {
             values.add(current);
             names.add(current + " minutes");
         }
-        return new Config.Choice(Config.IDLE_INPUT, "Switch to startup input after", "off",
+        return new Config.Choice(Config.IDLE_INPUT, "Switch delay", "off",
                 values.toArray(new String[0]), names.toArray(new String[0]));
     }
 

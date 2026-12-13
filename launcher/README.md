@@ -56,10 +56,10 @@ off the top of the screen there (#77). The list has the sections an app other th
 directly: Notifications, Network, Applications, Equipment Control, Controllers & Bluetooth Devices
 and Device & Software. Any of them the TV lacks is left out. Below them, **All settings…** opens
 Amazon's settings row for the rest (Display & Sounds, Preferences, Accessibility and more), which need
-Amazon's own signature to open. Like Options › Open Amazon's home screen, that stays on Amazon's home until
+Amazon's own signature to open. Like Preferences › Open Amazon home screen, that stays on Amazon's home until
 you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings page as before.
 
-**Options** cycles each setting with ◀ ▶ or OK:
+**Options** shows categories on the left and the selected category’s settings on the right. Press ▲ or ▼ to browse categories, then ▶ or OK to enter one. Within its settings, ◀ or ▶ changes the selected value; OK also cycles it. Press Back to return to the same category.
 
 | Setting | Choices |
 |---|---|
@@ -67,28 +67,30 @@ you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings 
 | Tiles | small, medium, large |
 | Layout | rows, or a grid that wraps to as many columns as fit |
 | Home position | top (default), bottom: the clock, Options and Settings stay at the top and the rows (with the library banner) move down to the bottom edge, leaving the middle of the screen to the background. Rows that fill the screen anyway stay where they are and scroll as with top |
-| App order | your order, or recently used: the apps row re-sorts on each return home, newest first. It counts apps opened from dumbtv home, plus apps opened any other way (voice, another app) on Fire OS 6, where the launcher already has usage access. Apps never opened keep your order after the rest |
-| All apps section | hidden (default), shown: a separate alphabetical list of every launchable app below your pinned apps. Child lock hides this section |
+| Apps › Order | your order, or recently used: the apps row re-sorts on each return home, newest first. It counts apps opened from dumbtv home, plus apps opened any other way (voice, another app) on Fire OS 6, where the launcher already has usage access. Apps never opened keep your order after the rest |
+| All apps section | hidden (default), visible: a separate alphabetical list of every launchable app below your pinned apps. Child lock hides this section |
 | App names | on focus, always, never |
-| Clock | system, 24-hour, 12-hour |
-| Memory meter | hidden, shown: free memory under the date, with a bar of what is in use; amber, with "running low", when Android reports low memory or under 15% is free. It only shows the numbers: it closes and frees nothing, and needs no permission |
-| Inputs row | shown, hidden |
+| Preferences › Clock format | system default, 24-hour, 12-hour |
+| Memory meter | hidden, visible: free memory under the date, with a bar of what is in use; amber, with "running low", when Android reports low memory or under 15% is free. It only shows the numbers: it closes and frees nothing, and needs no permission |
+| Inputs section | visible, hidden |
+| Inputs to show | choose which inputs appear on the home screen |
 | Open inputs with | Automatic, the TV's app, dumbtv home (see below) |
-| Background | black, graphite, midnight, image, adaptive, adaptive tint |
-| Image dim, wallpaper rotation | for image backgrounds |
+| Appearance › Mode | Color, Image, Video or Aurora. The settings below Mode change with your selection. |
+| Color | Black, Graphite, Midnight or Adaptive. Adaptive takes its color from the focused app. |
+| Image | Set the wallpaper dim level, turn Adaptive tint on or off, choose a rotation or skip to the next wallpaper. See [Wallpapers](#wallpapers) for where to put images. |
+| Video | Loop `background.mp4` without sound. Dim adjusts how dark it looks behind the tiles. |
+| Aurora | Slow-moving lights in colors drawn from the focused app. Dim adjusts their brightness. |
 | Child lock | off, on: hides Options and Settings and turns off Hold OK and ☰ Menu on tiles, so the home screen only opens apps and inputs (see below) |
-| App tile style | original (default), Afterglow: uppercase names inside the tile, a brand-color fade into black, a grayscale installed app icon in the corner, and a thin focus border |
-| Tile fill | solid (default), see-through: what input tiles and apps without a TV banner sit on. See-through is the corner chips' faint fill, so the background shows around the icon, and a focused input fills with the accent like a chip; solid is the dark card. Banners cover the tile either way |
-| Chip style | text (default), icons: Options and Settings become round icon buttons whose knobs and gear hub take the accent color; the name shows next to the icon while it has the focus |
-| Library banner | shown (default), hidden. It only appears once a library folder holds titles (see below) |
+| Tiles › Style | original (default), Afterglow: uppercase names inside the tile, a brand-color fade into black, a grayscale installed app icon in the corner, and a thin focus border |
+| Tiles › Fill | solid (default), see-through: what input tiles and apps without a TV banner sit on. See-through is the corner chips' faint fill, so the background shows around the icon, and a focused input fills with the accent like a chip; solid is the dark card. Banners cover the tile either way |
+| Button style | text (default) or icons for Options, Settings and Art (when enabled). In icon mode, the button name appears on focus |
+| Library banner | visible (default), hidden. It only appears once a library folder holds titles (see below) |
 | Icon pack | off, or an installed icon pack; reads "None installed" until one is ([Icon packs](#icon-packs)) |
-| Art mode | off (default), on: an Art button next to Options opens [Art mode](#art-mode) |
+| Appearance › Layout › Art button | hidden (default) or visible: the button opens [Art mode](#art-mode) |
 
 Icons are loaded at the highest density the app ships, so they stay sharp at tile size.
 
-Below them: Next wallpaper, which apps and inputs appear on the home screen, a
-reset for order, names, picked icons and hidden tiles, and **Open Amazon's home screen**. Apps
-without a TV banner, like the Appstore, start hidden; tick them to add them.
+Other categories let you choose which apps and inputs appear on the home screen, reset order, names, picked icons and hidden tiles, or **Open Amazon home screen**. Apps without a TV banner, like the Appstore, start hidden; tick them to add them.
 
 **All apps** is optional. Turn on Options › All apps section to keep the current
 Apps section as **Pinned apps** and add **All apps** below it, in either rows or
@@ -118,7 +120,7 @@ separate choices.
 
 ## HDMI inputs
 
-**Options › Open inputs with** decides what an input tile does:
+**Options › Inputs › Open inputs with** decides what an input tile does:
 
 - **Automatic** (default): the TV's own app, when exactly one app other than
   Amazon's Live TV claims the input; otherwise the launcher's own screen. Amazon's
@@ -135,15 +137,17 @@ opens Amazon's Live TV on the last channel watched, with its guide and channel u
 down, or its channel scan when no channels are set up yet. It is not affected by
 **Open inputs with**, and hides, renames and moves like any other input.
 
+**Preferences › Sleep after** controls how long Home keeps the display on after you return Home or use the remote there. **System default** leaves the device's timeout alone. After the selected duration, the device's normal screen timeout applies. **Never** keeps Home awake indefinitely. Opening another app ends the hold; no device-wide sleep settings change.
+
 ### Open an input on wake or when idle
 
 For a TV that mostly shows one source (a Chromecast, a cable box):
 
-- **Options › Show on startup**: pick whether the TV wakes to the Home screen or
+- **Options › Inputs › Start on**: pick whether the TV wakes to the Home screen or
   directly to an input (HDMI 1, Chromecast, Live TV, etc.). Saved as `wake_input`
   in [the settings file](#the-settings-file). Fire OS 7 and 8 only: the wake is seen by
   the HOME guard, which Fire OS 6 does not run.
-- **Options › Switch to startup input after**: after that long on home with no key pressed (1 to 30
+- **Options › Inputs › Switch delay**: after that long on home with no key pressed (1 to 30
   minutes, or Off), switch to the startup input. Set it below the screensaver delay
   (Settings, 5 minutes by default) and the input's own picture, such as a Chromecast's
   ambient photos, takes the screensaver's place. HOME still returns to the home screen.
@@ -174,7 +178,7 @@ packs in the ADW/Nova format, like those made for launchers such as Projectivy.
 Nothing changes until you install one; dumbtv itself ships and downloads no icons.
 
 1. Install the pack, for example with Downloader or `adb install`.
-2. Pick it under **Options › Icon pack**. Until a pack is installed, the row reads
+2. Pick it under **Tiles › Icon pack**. Until a pack is installed, the row reads
    "None installed".
 
 Each app then gets the pack's picture, found by the app's activity, then its package,
@@ -248,13 +252,15 @@ labels=focus
 clock=auto
 # off on
 memory=off
+# default, minutes (5, 10, 15, 20, 25, 30, 40, 50, 60, 120, 180), or always
+keep_screen_on=default
 # on off
 inputs=on
 # auto tv home
 switch=auto
-# home, or an input's id (Options › Show on startup)
+# home, or an input's id (Options › Inputs › Start on)
 wake_input=home
-# off, or minutes on the home screen before wake_input opens (Options › Switch to startup input after)
+# off, or minutes on the home screen before wake_input opens (Options › Inputs › Switch delay)
 idle_input=off
 # unset, off, or an epoch time in ms until which idle_input waits
 idle_pause=
@@ -277,6 +283,8 @@ apps.show=com.amazon.venezia
 inputs.hide=com.droidlogic.tvinput/.services.AV1InputService/HW1
 name.com.droidlogic.tvinput/.services.Hdmi2InputService/HW6=PS5
 ```
+
+The Appearance modes use the same `home.conf` values as before: Color uses `black`, `graphite`, `midnight` or `adaptive`; Image uses `image` or `adaptive-tint`; Video and Aurora use `video` and `aurora`. Existing files need no changes.
 
 Comments go on their own line. Back it up with `adb pull`, restore it with
 `adb push`; changes apply the next time the home screen comes back.
@@ -334,7 +342,7 @@ seinfeld.jpg | Seinfeld | com.netflix.ninja | https://www.netflix.com/title/7015
   `/movies/video/<id>/`. `adb shell cmd package resolve-activity -a
   android.intent.action.VIEW -d <link> <package>` shows whether an app takes a link.
 - A title can open Amazon's home (`com.amazon.tv.launcher`), with or without a link of
-  its own. As with Options › Open Amazon's home screen, HOME then stays on Amazon's home
+  its own. As with Preferences › Open Amazon home screen, HOME then stays on Amazon's home
   until you open an app.
 - Wide pictures work best; the banner crops to about 3.8 : 1. Only the picture on
   screen and the one fading in are held in memory.
@@ -348,7 +356,7 @@ returns to the home screen so the banner reloads. Pictures must sit beside
 
 ### Art mode
 
-Paintings on the whole screen, as on a picture-frame TV. With Options › Art mode on, an
+Paintings on the whole screen, as on a picture-frame TV. With Appearance › Layout › Art button set to Visible, an
 Art button sits next to Options; it can also be the TV's screensaver. A new painting
 comes every five minutes (three as the screensaver) through a fade to black, ◀ ▶ step
 through them, and any other key goes back. The title shows for six seconds after each
@@ -415,7 +423,7 @@ is applied once, the next time the home screen comes back, and wins over what th
 has; what was applied is remembered, so the same push is not applied twice and a
 later change in Options is not overwritten by it.
 
-To back the settings up there, pick Options › Export settings for adb pull. It
+To back the settings up there, pick Preferences › Export for adb. It
 writes a copy named `home-export.conf`, which the launcher never reads, so it is
 not taken for a push. Push it back as `home.conf` to restore it:
 
@@ -483,7 +491,7 @@ small foreground service:
    remote.
 3. At boot there is no dumbtv task yet, so the first start uses an alarm.
 
-**Options › Open Amazon's home screen** pauses the takeover until another app is
+**Preferences › Open Amazon home screen** pauses the takeover until another app is
 opened.
 
 ## Build it yourself
@@ -540,7 +548,7 @@ Delete both to stop.
 | `src/.../Ui.java` | shared colours, text and sizes |
 | `src/.../Guard.java` | the Fire OS 7 and 8 HOME takeover |
 | `src/.../Keeper.java` | the Fire OS 6 HOME takeover |
-| `src/.../Recent.java` | when each app was last opened, for App order › Recently used |
+| `src/.../Recent.java` | when each app was last opened, for Apps › Order › Recently used |
 | `src/.../Hero.java` | the library banner: cross-fade, slow zoom, ◀ ▶ and OK |
 | `src/.../Library.java` | reads `library/library.conf` and opens a title in its app |
 | `src/.../ArtView.java` | Art mode: `art/` and `art.txt`, the 4K SurfaceView, the fade and the caption |
