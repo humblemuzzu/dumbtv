@@ -135,7 +135,7 @@ opens Amazon's Live TV on the last channel watched, with its guide and channel u
 down, or its channel scan when no channels are set up yet. It is not affected by
 **Open inputs with**, and hides, renames and moves like any other input.
 
-**Options › Keep Home visible** controls how long Home keeps the display on after you return Home or use the remote there. **System default** leaves the device's timeout alone. A duration keeps Home visible for *at least* that long, then lets the device follow its own sleep policy. **Always** prevents idle sleep while Home is visible. Opening another app ends the hold; no device-wide sleep settings change.
+**Options › Minimum screen awake time** controls how long Home keeps the display on after you return Home or use the remote there. **System default** leaves the device's timeout alone. After the selected duration, the device's normal screen timeout applies. **Always** prevents idle sleep while Home is visible. Opening another app ends the hold; no device-wide sleep settings change.
 
 ### Open an input on wake or when idle
 

@@ -118,7 +118,7 @@
     <string name="choice_idle_input">Alternar para entrada inicial após</string>
     <string name="choice_idle_input_off">Desativado</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
-    <string name="choice_keep_screen_on">Manter a tela inicial visível</string>
+    <string name="choice_keep_screen_on">Tempo mínimo com a tela ligada</string>
     <string name="choice_keep_screen_on_default">Padrão do sistema</string>
     <string name="choice_keep_screen_on_minutes">%1$d min</string>
     <string name="choice_keep_screen_on_hours">%1$d h</string>

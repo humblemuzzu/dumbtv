@@ -145,7 +145,7 @@ final class Config {
     /** The Art button next to Options: paintings from art/ in the media folder, see ArtView. */
     static final Choice ART = new Choice("art", "Art mode", "off",
             new String[] {"off", "on"}, new String[] {"Off", "On"});
-    static final Choice KEEP_SCREEN_ON = new Choice("keep_screen_on", "Keep Home visible", "default",
+    static final Choice KEEP_SCREEN_ON = new Choice("keep_screen_on", "Minimum screen awake time", "default",
             new String[] {"default", "5", "10", "15", "20", "25", "30", "40", "50", "60", "120", "180", "always"},
             new String[] {"System default", "5 min", "10 min", "15 min", "20 min", "25 min", "30 min", "40 min", "50 min", "1 h", "2 h", "3 h", "Always"});
     static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART, KEEP_SCREEN_ON};
