@@ -120,6 +120,11 @@
     <string name="choice_idle_input">Passa all\'ingresso iniziale dopo</string>
     <string name="choice_idle_input_off">Disattivato</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
+    <string name="choice_keep_screen_on">Tempo minimo con lo schermo acceso</string>
+    <string name="choice_keep_screen_on_default">Predefinito di sistema</string>
+    <string name="choice_keep_screen_on_minutes">%1$d min</string>
+    <string name="choice_keep_screen_on_hours">%1$d h</string>
+    <string name="choice_keep_screen_on_always">Sempre</string>
     <string name="choice_background">Sfondo</string>
     <string name="choice_background_black">Nero</string>
     <string name="choice_background_graphite">Grafite</string>

@@ -119,6 +119,11 @@
     <string name="choice_idle_input">Basculer vers l\'entrée de démarrage après</string>
     <string name="choice_idle_input_off">Désactivé</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
+    <string name="choice_keep_screen_on">Durée minimale avant la veille de l\'écran</string>
+    <string name="choice_keep_screen_on_default">Réglage du système</string>
+    <string name="choice_keep_screen_on_minutes">%1$d min</string>
+    <string name="choice_keep_screen_on_hours">%1$d h</string>
+    <string name="choice_keep_screen_on_always">Toujours</string>
     <string name="choice_background">Fond d\'écran</string>
     <string name="choice_background_black">Noir</string>
     <string name="choice_background_graphite">Graphite</string>

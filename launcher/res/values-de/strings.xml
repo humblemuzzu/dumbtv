@@ -120,6 +120,11 @@
     <string name="choice_idle_input">Zum Start-Eingang wechseln nach</string>
     <string name="choice_idle_input_off">Aus</string>
     <string name="choice_idle_input_minutes">%1$s Min.</string>
+    <string name="choice_keep_screen_on">Mindestdauer bis zum Bildschirmruhezustand</string>
+    <string name="choice_keep_screen_on_default">Systemstandard</string>
+    <string name="choice_keep_screen_on_minutes">%1$d Min.</string>
+    <string name="choice_keep_screen_on_hours">%1$d h</string>
+    <string name="choice_keep_screen_on_always">Immer</string>
     <string name="choice_background">Hintergrund</string>
     <string name="choice_background_black">Schwarz</string>
     <string name="choice_background_graphite">Graphit</string>
