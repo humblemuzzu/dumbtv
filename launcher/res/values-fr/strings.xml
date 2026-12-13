@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="help_switch_auto">Utilise dumbtv si aucune appli plus adaptée n’est trouvée.</string>
+    <string name="help_switch_tv">Utilise l’appli d’entrée du téléviseur si disponible, sinon dumbtv.</string>
+    <string name="help_switch_home">Affiche l’entrée directement dans dumbtv.</string>
+    <string name="section_general">Général</string>
     <!-- guard_label stays English: scripts/accessibility.sh finds the service by it. -->
     <string name="guard_description">Remplace l\'écran d\'accueil d\'Amazon par celui de dumbtv lors d\'un appui sur le bouton Accueil. Ne lit aucun contenu à l\'écran et n\'accède pas à Internet.</string>
 
     <!-- Home screen -->
     <string name="options">Options</string>
-    <string name="options_group_apps">Apps et tuiles</string>
     <string name="options_group_appearance">Apparence</string>
-    <string name="options_group_inputs">Entrées et démarrage</string>
-    <string name="options_group_home">Comportement de l\'accueil</string>
+    <string name="help_switch_delay">Durée d’inactivité sur l’accueil avant de passer à l’entrée sélectionnée.</string>
+    <string name="options_group_home">Préférences</string>
     <string name="art">Art</string>
     <string name="settings">Paramètres</string>
     <string name="row_apps">Applications</string>
@@ -23,7 +26,7 @@
     <string name="tile_unpin">Détacher</string>
     <string name="tile_icon">Icône</string>
     <string name="tile_app_info">Infos de l\'app</string>
-    <string name="move_needs_order">Le tri est réglé sur « Récents ». Choisissez « Personnalisé » dans les options pour déplacer les tuiles.</string>
+    <string name="move_needs_order">Pour déplacer les tuiles, choisissez « Personnalisé » sous Applications › Tri.</string>
     <string name="hidden_toast">Élément masqué. Vous pouvez le restaurer depuis les options.</string>
     <string name="unpinned_toast">Élément détaché. Retrouvez-le dans « Toutes les apps ».</string>
     <string name="rename_title">Renommer</string>
@@ -51,26 +54,39 @@
 
     <!-- Options -->
     <string name="next_wallpaper">Fond d\'écran suivant</string>
-    <string name="apps_on_home">Apps sur l\'accueil</string>
-    <string name="inputs_on_home">Entrées sur l\'accueil</string>
-    <string name="reset_layout">Réinitialiser l\'ordre, les noms et les masquages</string>
-    <string name="export_settings">Exporter les paramètres (pour adb pull)</string>
+    <string name="apps_on_home">Apps épinglées</string>
+    <string name="inputs_on_home">Entrées à afficher</string>
+    <string name="reset_layout">Rétablir les valeurs par défaut</string>
+    <string name="export_settings">Exporter pour adb</string>
     <string name="export_done">Enregistré dans %1$s</string>
     <string name="export_failed">Écriture de la copie impossible</string>
-    <string name="open_amazon_home">Ouvrir l\'accueil d\'origine</string>
+    <string name="open_amazon_home">Ouvrir l’écran d’accueil Amazon</string>
     <string name="done">Terminé</string>
     <string name="reset_title">Réinitialiser l\'écran d\'accueil ?</string>
     <string name="reset_message">L\'ordre, les noms, les icônes personnalisées et les éléments masqués seront remis à zéro. Les couleurs et les tailles seront conservées.</string>
     <string name="reset">Réinitialiser</string>
     <string name="lock_on">Les options et paramètres sont masqués sur l\'accueil. Maintenez la touche ☰ Menu enfoncée pendant %1$d secondes pour revenir ici.</string>
-    <string name="about">Fichier de config : %1$s\nUn seul fond d\'écran : nommez-le exactement wallpaper.jpg (ou .png) et placez-le dans ce dossier\nFonds multiples : placez-les dans %2$s/ avec le nom de votre choix, puis choisissez le mode de rotation\nEnsuite, allez dans Fond d\'écran › « Fichier image » ou « Teinte adaptative »\nAucune autorisation requise.\nSous Fire OS 8, adb ne peut pas accéder directement à ce dossier ; utilisez plutôt %3$s (l\'exportation des paramètres y dépose une copie)\nLa « Teinte adaptative » utilise du graphite par défaut en attendant un fond d\'écran\nBannières de bibliothèque : placez les images et %4$s dans %5$s/ dans ce dossier\nPack d\'icônes : installez-en un et activez-le ci-dessus ; maintenez OK sur une tuile › Icône pour changer l\'icône d\'une app\nPas d\'accès Internet. Zéro traqueur, zéro pub, zéro compte.</string>
+    <string name="help_sleep">Maintient l’accueil actif au moins pendant la durée choisie.</string>
+    <string name="help_settings">Fichier de paramètres : %1$s\nSous Fire OS 8, adb ne peut pas accéder à ce fichier. Utilisez « Exporter pour adb » pour le copier dans %2$s</string>
+    <string name="bg_mode">Mode</string>
+    <string name="bg_mode_color">Couleur</string>
+    <string name="bg_mode_image">Image</string>
+    <string name="bg_mode_video">Vidéo</string>
+    <string name="bg_mode_aurora">Aurore boréale</string>
+    <string name="bg_color">Couleur</string>
+    <string name="bg_color_adaptive">Adaptative</string>
+    <string name="bg_image_tint">Teinte adaptative</string>
+    <string name="bg_help_video">Copiez background.mp4 avec adb dans %1$s. La vidéo est lue en boucle sans son.</string>
+    <string name="help_wallpapers">Pour un seul fond d’écran, placez wallpaper.jpg ou wallpaper.png dans %1$s. Pour plusieurs fonds, placez les images sous les noms de votre choix dans %1$s/%2$s/ et choisissez un mode de rotation.\nSous Fire OS 8, utilisez %3$s à la place du dossier des paramètres pour les copies avec adb.\nDans les réglages du mode Image, activez « Teinte adaptative » pour teinter le fond d’écran avec une couleur de l’application sélectionnée.</string>
+    <string name="help_library">Bannière de bibliothèque : copiez les images et %1$s avec adb dans %2$s</string>
+    <string name="help_icons">Installez un pack d’icônes et sélectionnez-le dans Pack d’icônes. Pour changer l’icône d’une application, maintenez OK enfoncé sur sa tuile et choisissez Icône.</string>
 
     <string name="icon_for">Icône pour %1$s</string>
     <string name="icon_filter">Filtrer par nom</string>
     <string name="icon_reading">Chargement du pack d\'icônes…</string>
     <string name="icon_automatic">Automatique</string>
     <string name="icon_own">Icône d\'origine de l\'app</string>
-    <string name="icon_no_pack">Aucun pack d\'icônes sélectionné. Choisissez-en un dans Options › Pack d\'icônes.</string>
+    <string name="icon_no_pack">Choisissez un pack sous Tuiles › Pack d\'icônes.</string>
     <string name="icon_count">%1$d icônes</string>
     <string name="icon_count_of">%1$d sur %2$d icônes</string>
 
@@ -87,7 +103,9 @@
     <string name="choice_accent_red">Rouge</string>
     <string name="choice_accent_pink">Rose</string>
     <string name="choice_accent_violet">Violet</string>
-    <string name="choice_tiles">Taille des tuiles</string>
+    <string name="section_tiles">Tuiles</string>
+    <string name="section_startup">Démarrage</string>
+    <string name="choice_tiles">Taille</string>
     <string name="choice_tiles_small">Petite</string>
     <string name="choice_tiles_medium">Moyenne</string>
     <string name="choice_tiles_large">Grande</string>
@@ -97,37 +115,37 @@
     <string name="choice_position">Position des apps</string>
     <string name="choice_position_top">En haut</string>
     <string name="choice_position_bottom">En bas</string>
-    <string name="choice_order">Tri des apps</string>
+    <string name="choice_order">Tri</string>
     <string name="choice_order_custom">Personnalisé</string>
     <string name="choice_order_recent">Récents</string>
     <string name="choice_labels">Noms des apps</string>
     <string name="choice_labels_focus">Au survol</string>
     <string name="choice_labels_always">Toujours</string>
     <string name="choice_labels_never">Jamais</string>
-    <string name="choice_clock">Horloge</string>
-    <string name="choice_clock_auto">Système</string>
+    <string name="choice_clock">Format de l\'heure</string>
+    <string name="choice_clock_auto">Réglage du système</string>
     <string name="choice_clock_24h">24h</string>
     <string name="choice_clock_12h">12h</string>
     <string name="choice_memory">Affichage mémoire</string>
     <string name="choice_memory_off">Masqué</string>
-    <string name="choice_memory_on">Affiché</string>
-    <string name="choice_inputs">Entrées TV</string>
-    <string name="choice_inputs_on">Affichées</string>
+    <string name="choice_memory_on">Visible</string>
+    <string name="choice_inputs">Section des entrées</string>
+    <string name="choice_inputs_on">Visible</string>
     <string name="choice_inputs_off">Masquées</string>
     <string name="choice_switch">Ouverture des entrées</string>
     <string name="choice_switch_auto">Automatique</string>
     <string name="choice_switch_tv">Appli TV</string>
     <string name="choice_switch_home">Accueil dumbtv</string>
-    <string name="choice_wake_input">Afficher au démarrage</string>
+    <string name="choice_wake_input">Démarrer sur</string>
     <string name="choice_wake_input_home">Écran d\'accueil</string>
-    <string name="choice_idle_input">Basculer vers l\'entrée de démarrage après</string>
+    <string name="choice_idle_input">Délai avant le changement</string>
     <string name="choice_idle_input_off">Désactivé</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
-    <string name="choice_keep_screen_on">Durée minimale avant la veille de l\'écran</string>
+    <string name="choice_keep_screen_on">Mise en veille après</string>
     <string name="choice_keep_screen_on_default">Réglage du système</string>
     <string name="choice_keep_screen_on_minutes">%1$d min</string>
     <string name="choice_keep_screen_on_hours">%1$d h</string>
-    <string name="choice_keep_screen_on_always">Toujours</string>
+    <string name="choice_keep_screen_on_always">Jamais</string>
     <string name="choice_background">Fond d\'écran</string>
     <string name="choice_background_black">Noir</string>
     <string name="choice_background_graphite">Graphite</string>
@@ -137,7 +155,7 @@
     <string name="choice_background_adaptive_tint">Teinte adaptative du fond d\'écran</string>
     <string name="choice_background_aurora">Aurore boréale</string>
     <string name="choice_background_video">Fichier vidéo</string>
-    <string name="choice_dim">Assombrir l\'arrière-plan</string>
+    <string name="choice_dim">Assombrissement</string>
     <string name="choice_rotate">Rotation du fond d\'écran</string>
     <string name="choice_rotate_off">Désactivée</string>
     <string name="choice_rotate_visit">À chaque retour à l\'accueil</string>
@@ -147,10 +165,10 @@
     <string name="choice_lock">Contrôle parental (Verrou)</string>
     <string name="choice_lock_off">Désactivé</string>
     <string name="choice_lock_on">Activé</string>
-    <string name="choice_tile_style">Style des tuiles d\'apps</string>
+    <string name="choice_tile_style">Style</string>
     <string name="choice_tile_style_original">Original</string>
     <string name="choice_tile_style_afterglow">Afterglow (Lueur)</string>
-    <string name="choice_tile_fill">Fond des tuiles</string>
+    <string name="choice_tile_fill">Fond</string>
     <string name="choice_tile_fill_clear">Transparent</string>
     <string name="choice_tile_fill_solid">Opaque</string>
     <string name="choice_chips">Style des boutons</string>
@@ -158,14 +176,14 @@
     <string name="choice_chips_icons">Icônes</string>
     <string name="choice_all_apps">Section « Toutes les apps »</string>
     <string name="choice_all_apps_off">Masquée</string>
-    <string name="choice_all_apps_on">Affichée</string>
+    <string name="choice_all_apps_on">Visible</string>
     <string name="choice_icon_pack">Pack d\'icônes</string>
     <string name="icon_pack_off">Désactivé</string>
     <string name="icon_pack_none">Aucun installé</string>
     <string name="choice_library">Bannières de bibliothèque</string>
-    <string name="choice_library_on">Affichées</string>
+    <string name="choice_library_on">Visible</string>
     <string name="choice_library_off">Masquées</string>
-    <string name="choice_art">Mode Art</string>
-    <string name="choice_art_off">Désactivé</string>
-    <string name="choice_art_on">Activé</string>
+    <string name="choice_art">Bouton Art</string>
+    <string name="choice_art_off">Masqué</string>
+    <string name="choice_art_on">Visible</string>
 </resources>

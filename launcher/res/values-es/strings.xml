@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="help_switch_auto">Usa dumbtv si no encuentra una app más adecuada.</string>
+    <string name="help_switch_tv">Usa la app de entradas del televisor si está disponible; si no, usa dumbtv.</string>
+    <string name="help_switch_home">Muestra la entrada directamente en dumbtv.</string>
+    <string name="section_general">General</string>
     <!-- guard_label stays English: scripts/accessibility.sh finds the service by it. -->
     <string name="guard_description">Envía el botón HOME a la pantalla de inicio de dumbtv en lugar de la de Amazon. No lee el contenido de la pantalla y no tiene acceso a internet.</string>
 
     <!-- Pantalla de inicio -->
     <string name="options">Opciones</string>
-    <string name="options_group_apps">Apps y mosaicos</string>
     <string name="options_group_appearance">Apariencia</string>
-    <string name="options_group_inputs">Entradas y arranque</string>
-    <string name="options_group_home">Comportamiento de la pantalla de inicio</string>
+    <string name="help_switch_delay">Tiempo sin usar la pantalla de inicio antes de cambiar a la entrada seleccionada.</string>
+    <string name="options_group_home">Preferencias</string>
     <string name="art">Arte</string>
     <string name="settings">Ajustes</string>
     <string name="row_apps">Apps</string>
@@ -23,7 +26,7 @@
     <string name="tile_unpin">Dejar de fijar</string>
     <string name="tile_icon">Icono</string>
     <string name="tile_app_info">Información de la app</string>
-    <string name="move_needs_order">El orden de apps está en Recientes. Elige Tu orden en Opciones para mover mosaicos.</string>
+    <string name="move_needs_order">Para mover mosaicos, elige Tu orden en Apps › Orden.</string>
     <string name="hidden_toast">Oculta. Puedes volver a mostrarla desde Opciones.</string>
     <string name="unpinned_toast">Ya no está fijada. Búscala en Todas las apps.</string>
     <string name="rename_title">Renombrar</string>
@@ -51,10 +54,10 @@
 
     <!-- Opciones -->
     <string name="next_wallpaper">Siguiente fondo</string>
-    <string name="apps_on_home">Apps en la pantalla de inicio</string>
-    <string name="inputs_on_home">Entradas en la pantalla de inicio</string>
-    <string name="reset_layout">Restablecer orden, nombres y mosaicos ocultos</string>
-    <string name="export_settings">Exportar ajustes para adb pull</string>
+    <string name="apps_on_home">Apps fijadas</string>
+    <string name="inputs_on_home">Entradas que se muestran</string>
+    <string name="reset_layout">Restaurar valores predeterminados</string>
+    <string name="export_settings">Exportar para adb</string>
     <string name="export_done">Guardado en %1$s</string>
     <string name="export_failed">No se pudo escribir la copia</string>
     <string name="open_amazon_home">Abrir la pantalla de inicio de Amazon</string>
@@ -63,14 +66,27 @@
     <string name="reset_message">El orden, los nombres, los iconos elegidos y los mosaicos ocultos vuelven a como estaban. Los colores y tamaños se mantienen.</string>
     <string name="reset">Restablecer</string>
     <string name="lock_on">Opciones y Ajustes ya no se ven en la pantalla de inicio. Mantén ☰ Menú %1$d segundos para volver aquí.</string>
-    <string name="about">Archivo de ajustes: %1$s\nUn fondo: llámalo exactamente wallpaper.jpg (o .png) y ponlo en esa carpeta\nVarios fondos: ponlos en %2$s/ con cualquier nombre y elige una rotación\nLuego elige Fondo › Imagen o Tinte adaptativo del fondo. No hace falta ningún permiso\nEn Fire OS 8 adb no llega a esa carpeta; usa %3$s (Exportar ajustes pone una copia allí)\nEl tinte adaptativo del fondo muestra grafito hasta que agregues un fondo\nBanner de biblioteca: pon las imágenes y %4$s en %5$s/ dentro de esa carpeta\nPaquete de iconos: instala uno y elígelo arriba; mantén OK en un mosaico › Icono para elegir el de una app\nSin permiso de internet. Sin rastreo, sin anuncios, sin cuentas.</string>
+    <string name="help_sleep">Mantiene activa la pantalla de inicio al menos durante el tiempo elegido.</string>
+    <string name="help_settings">Archivo de ajustes: %1$s\nEn Fire OS 8, adb no puede acceder a este archivo. Usa «Exportar para adb» para copiarlo a %2$s</string>
+    <string name="bg_mode">Modo</string>
+    <string name="bg_mode_color">Color</string>
+    <string name="bg_mode_image">Imagen</string>
+    <string name="bg_mode_video">Vídeo</string>
+    <string name="bg_mode_aurora">Aurora boreal</string>
+    <string name="bg_color">Color</string>
+    <string name="bg_color_adaptive">Adaptativo</string>
+    <string name="bg_image_tint">Tinte adaptativo</string>
+    <string name="bg_help_video">Copia background.mp4 con adb a %1$s. El vídeo se reproduce en bucle sin sonido.</string>
+    <string name="help_wallpapers">Para un solo fondo, guarda wallpaper.jpg o wallpaper.png en %1$s. Para varios, guarda las imágenes con cualquier nombre en %1$s/%2$s/ y elige una rotación.\nAl copiar con adb en Fire OS 8, usa %3$s en lugar de la carpeta de ajustes.\nEn los ajustes de Imagen, activa Tinte adaptativo para teñir el fondo con un color de la aplicación seleccionada.</string>
+    <string name="help_library">Banner de biblioteca: copia las imágenes y %1$s con adb a %2$s</string>
+    <string name="help_icons">Instala un paquete de iconos y selecciónalo en Paquete de iconos. Para cambiar el icono de una app, mantén pulsado OK en su mosaico y elige Icono.</string>
 
     <string name="icon_for">Icono para %1$s</string>
     <string name="icon_filter">Filtrar por nombre</string>
     <string name="icon_reading">Leyendo el paquete de iconos…</string>
     <string name="icon_automatic">Automático</string>
     <string name="icon_own">Imagen propia de la app</string>
-    <string name="icon_no_pack">No hay paquete de iconos elegido. Elige uno en Opciones › Paquete de iconos.</string>
+    <string name="icon_no_pack">Elige un paquete en Mosaicos › Paquete de iconos.</string>
     <string name="icon_count">%1$d iconos</string>
     <string name="icon_count_of">%1$d de %2$d iconos</string>
 
@@ -87,7 +103,9 @@
     <string name="choice_accent_red">Rojo</string>
     <string name="choice_accent_pink">Rosa</string>
     <string name="choice_accent_violet">Violeta</string>
-    <string name="choice_tiles">Tamaño de mosaicos</string>
+    <string name="section_tiles">Mosaicos</string>
+    <string name="section_startup">Inicio</string>
+    <string name="choice_tiles">Tamaño</string>
     <string name="choice_tiles_small">Pequeño</string>
     <string name="choice_tiles_medium">Mediano</string>
     <string name="choice_tiles_large">Grande</string>
@@ -97,37 +115,37 @@
     <string name="choice_position">Posición de apps</string>
     <string name="choice_position_top">Arriba</string>
     <string name="choice_position_bottom">Abajo</string>
-    <string name="choice_order">Orden de apps</string>
+    <string name="choice_order">Orden</string>
     <string name="choice_order_custom">Tu orden</string>
     <string name="choice_order_recent">Recientes</string>
     <string name="choice_labels">Nombres de apps</string>
     <string name="choice_labels_focus">Al enfocar</string>
     <string name="choice_labels_always">Siempre</string>
     <string name="choice_labels_never">Nunca</string>
-    <string name="choice_clock">Reloj</string>
-    <string name="choice_clock_auto">Del sistema</string>
+    <string name="choice_clock">Formato de hora</string>
+    <string name="choice_clock_auto">Predeterminado del sistema</string>
     <string name="choice_clock_24h">24 horas</string>
     <string name="choice_clock_12h">12 horas</string>
     <string name="choice_memory">Medidor de memoria</string>
     <string name="choice_memory_off">Oculto</string>
     <string name="choice_memory_on">Visible</string>
-    <string name="choice_inputs">Fila de entradas</string>
+    <string name="choice_inputs">Sección de entradas</string>
     <string name="choice_inputs_on">Visible</string>
     <string name="choice_inputs_off">Oculta</string>
     <string name="choice_switch">Abrir entradas con</string>
     <string name="choice_switch_auto">Automático</string>
     <string name="choice_switch_tv">La app del TV</string>
     <string name="choice_switch_home">dumbtv home</string>
-    <string name="choice_wake_input">Mostrar al inicio</string>
+    <string name="choice_wake_input">Iniciar en</string>
     <string name="choice_wake_input_home">Pantalla de inicio</string>
-    <string name="choice_idle_input">Cambiar a entrada inicial tras</string>
+    <string name="choice_idle_input">Espera antes de cambiar</string>
     <string name="choice_idle_input_off">Desactivado</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
-    <string name="choice_keep_screen_on">Tiempo mínimo con la pantalla encendida</string>
+    <string name="choice_keep_screen_on">Suspender después de</string>
     <string name="choice_keep_screen_on_default">Predeterminado del sistema</string>
     <string name="choice_keep_screen_on_minutes">%1$d min</string>
     <string name="choice_keep_screen_on_hours">%1$d h</string>
-    <string name="choice_keep_screen_on_always">Siempre</string>
+    <string name="choice_keep_screen_on_always">Nunca</string>
     <string name="choice_background">Fondo</string>
     <string name="choice_background_black">Negro</string>
     <string name="choice_background_graphite">Grafito</string>
@@ -137,7 +155,7 @@
     <string name="choice_background_adaptive_tint">Tinte adaptativo del fondo</string>
     <string name="choice_background_aurora">Aurora boreal</string>
     <string name="choice_background_video">Vídeo</string>
-    <string name="choice_dim">Oscurecer imagen</string>
+    <string name="choice_dim">Atenuación</string>
     <string name="choice_rotate">Rotación de fondos</string>
     <string name="choice_rotate_off">Apagada</string>
     <string name="choice_rotate_visit">Al volver al inicio</string>
@@ -147,10 +165,10 @@
     <string name="choice_lock">Bloqueo infantil</string>
     <string name="choice_lock_off">Apagado</string>
     <string name="choice_lock_on">Encendido</string>
-    <string name="choice_tile_style">Estilo de mosaicos</string>
+    <string name="choice_tile_style">Estilo</string>
     <string name="choice_tile_style_original">Original</string>
     <string name="choice_tile_style_afterglow">Afterglow</string>
-    <string name="choice_tile_fill">Fondo de mosaicos</string>
+    <string name="choice_tile_fill">Fondo</string>
     <string name="choice_tile_fill_clear">Transparente</string>
     <string name="choice_tile_fill_solid">Sólido</string>
     <string name="choice_chips">Estilo de botones</string>
@@ -165,7 +183,7 @@
     <string name="choice_library">Banner de biblioteca</string>
     <string name="choice_library_on">Visible</string>
     <string name="choice_library_off">Oculto</string>
-    <string name="choice_art">Modo arte</string>
-    <string name="choice_art_off">Desactivado</string>
-    <string name="choice_art_on">Activado</string>
+    <string name="choice_art">Botón de arte</string>
+    <string name="choice_art_off">Oculto</string>
+    <string name="choice_art_on">Visible</string>
 </resources>

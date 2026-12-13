@@ -884,7 +884,7 @@ public final class Home extends Activity {
     }
 
     /**
-     * A chip in the corner. Options › Chip style picks its look: the text chip (the default), or
+     * Options › Button style picks the look: the text chip (the default), or
      * a round icon button whose name shows next to the icon only while it has the focus, so the
      * corner stays quiet and the remote still says where OK goes. {@code shape} and
      * {@code mark} are the two layers {@link Ui#chipIcon} tints; {@link #apply} draws them.

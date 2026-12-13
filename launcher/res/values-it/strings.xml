@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="help_switch_auto">Usa dumbtv se non trova un’app più adatta.</string>
+    <string name="help_switch_tv">Usa l’app degli ingressi del televisore se disponibile, altrimenti dumbtv.</string>
+    <string name="help_switch_home">Mostra l’ingresso direttamente in dumbtv.</string>
+    <string name="section_general">Generale</string>
     <!-- guard_label stays English: scripts/accessibility.sh finds the service by it. -->
     <string name="guard_description">Manda il tasto HOME alla home di dumbtv invece che a quella di Amazon. Non legge il contenuto dello schermo e non ha accesso a internet.</string>
 
     <!-- Home screen -->
     <string name="options">Opzioni</string>
-    <string name="options_group_apps">App e tessere</string>
     <string name="options_group_appearance">Aspetto</string>
-    <string name="options_group_inputs">Ingressi e avvio</string>
-    <string name="options_group_home">Comportamento della home</string>
+    <string name="help_switch_delay">Tempo di inattività sulla schermata iniziale prima di passare all’ingresso selezionato.</string>
+    <string name="options_group_home">Preferenze</string>
     <string name="art">Arte</string>
     <string name="settings">Impostazioni</string>
     <string name="row_apps">App</string>
@@ -23,7 +26,7 @@
     <string name="tile_unpin">Non fissare</string>
     <string name="tile_icon">Icona</string>
     <string name="tile_app_info">Info app</string>
-    <string name="move_needs_order">L\'ordine è «Usate di recente». Scegli «Il tuo ordine» in Opzioni per spostare le tessere.</string>
+    <string name="move_needs_order">Per spostare le tessere, scegli «Il tuo ordine» in App › Ordine.</string>
     <string name="hidden_toast">Nascosta. La rimetti da Opzioni.</string>
     <string name="unpinned_toast">Non più fissata. La trovi in Tutte le app.</string>
     <string name="rename_title">Rinomina</string>
@@ -51,26 +54,39 @@
 
     <!-- Options -->
     <string name="next_wallpaper">Sfondo successivo</string>
-    <string name="apps_on_home">App nella home</string>
-    <string name="inputs_on_home">Ingressi nella home</string>
-    <string name="reset_layout">Ripristina ordine, nomi e tessere nascoste</string>
-    <string name="export_settings">Esporta impostazioni per adb pull</string>
+    <string name="apps_on_home">App fissate</string>
+    <string name="inputs_on_home">Ingressi da mostrare</string>
+    <string name="reset_layout">Ripristina valori predefiniti</string>
+    <string name="export_settings">Esporta per adb</string>
     <string name="export_done">Salvato in %1$s</string>
     <string name="export_failed">Impossibile scrivere la copia</string>
-    <string name="open_amazon_home">Apri la home di Amazon</string>
+    <string name="open_amazon_home">Apri la schermata iniziale di Amazon</string>
     <string name="done">Fatto</string>
     <string name="reset_title">Ripristinare la disposizione della home?</string>
     <string name="reset_message">Ordine, nomi, icone scelte e tessere nascoste tornano come all\'inizio. Colori e dimensioni restano.</string>
     <string name="reset">Ripristina</string>
     <string name="lock_on">Ora Opzioni e Impostazioni sono nascoste nella home. Tieni premuto ☰ Menu per %1$d secondi per tornare qui.</string>
-    <string name="about">File delle impostazioni: %1$s\nUn solo sfondo: chiamalo esattamente wallpaper.jpg (o .png) e mettilo in quella cartella\nPiù sfondi: mettili in %2$s/ con qualsiasi nome e scegli un cambio sfondo\nPoi scegli Sfondo › Immagine o Immagine con velatura adattiva. Non serve alcun permesso\nSu Fire OS 8 adb non raggiunge quella cartella: usa %3$s (Esporta impostazioni ci mette una copia)\nImmagine con velatura adattiva mostra grafite finché non aggiungi uno sfondo\nBanner libreria: metti le immagini e %4$s in %5$s/ dentro quella cartella\nPacchetto icone: installane uno e sceglilo qui sopra; tieni premuto OK su una tessera › Icona per scegliere l\'icona di un\'app\nNessun permesso internet. Nessun tracciamento, nessuna pubblicità, nessun account.</string>
+    <string name="help_sleep">Mantiene attiva la schermata iniziale almeno per il tempo selezionato.</string>
+    <string name="help_settings">File delle impostazioni: %1$s\nSu Fire OS 8 adb non può accedere a questo file. Usa «Esporta per adb» per copiarlo in %2$s</string>
+    <string name="bg_mode">Modalità</string>
+    <string name="bg_mode_color">Colore</string>
+    <string name="bg_mode_image">Immagine</string>
+    <string name="bg_mode_video">Video</string>
+    <string name="bg_mode_aurora">Aurora boreale</string>
+    <string name="bg_color">Colore</string>
+    <string name="bg_color_adaptive">Adattivo</string>
+    <string name="bg_image_tint">Tinta adattiva</string>
+    <string name="bg_help_video">Copia background.mp4 con adb in %1$s. Il video viene riprodotto in ciclo senza audio.</string>
+    <string name="help_wallpapers">Per un solo sfondo, metti wallpaper.jpg o wallpaper.png in %1$s. Per più sfondi, metti le immagini con nomi a piacere in %1$s/%2$s/ e scegli come alternarle.\nQuando copi con adb su Fire OS 8, usa %3$s al posto della cartella delle impostazioni.\nNelle impostazioni di Immagine, attiva Tinta adattiva per tingere lo sfondo con un colore dell’app selezionata.</string>
+    <string name="help_library">Banner della libreria: copia le immagini e %1$s con adb in %2$s</string>
+    <string name="help_icons">Installa un pacchetto di icone e selezionalo in Pacchetto icone. Per cambiare l’icona di un’app, tieni premuto OK sulla sua tessera e scegli Icona.</string>
 
     <string name="icon_for">Icona per %1$s</string>
     <string name="icon_filter">Filtra per nome</string>
     <string name="icon_reading">Lettura del pacchetto icone…</string>
     <string name="icon_automatic">Automatica</string>
     <string name="icon_own">Immagine dell\'app</string>
-    <string name="icon_no_pack">Nessun pacchetto icone scelto. Scegline uno in Opzioni › Pacchetto icone.</string>
+    <string name="icon_no_pack">Scegli un pacchetto in Tessere › Pacchetto icone.</string>
     <string name="icon_count">%1$d icone</string>
     <string name="icon_count_of">%1$d di %2$d icone</string>
 
@@ -88,7 +104,9 @@
     <string name="choice_accent_red">Rosso</string>
     <string name="choice_accent_pink">Rosa</string>
     <string name="choice_accent_violet">Viola</string>
-    <string name="choice_tiles">Dimensione tessere</string>
+    <string name="section_tiles">Tessere</string>
+    <string name="section_startup">Avvio</string>
+    <string name="choice_tiles">Dimensione</string>
     <string name="choice_tiles_small">Piccole</string>
     <string name="choice_tiles_medium">Medie</string>
     <string name="choice_tiles_large">Grandi</string>
@@ -98,37 +116,37 @@
     <string name="choice_position">Posizione app</string>
     <string name="choice_position_top">In alto</string>
     <string name="choice_position_bottom">In basso</string>
-    <string name="choice_order">Ordine app</string>
+    <string name="choice_order">Ordine</string>
     <string name="choice_order_custom">Il tuo ordine</string>
     <string name="choice_order_recent">Usate di recente</string>
     <string name="choice_labels">Nomi app</string>
     <string name="choice_labels_focus">Quando selezionate</string>
     <string name="choice_labels_always">Sempre</string>
     <string name="choice_labels_never">Mai</string>
-    <string name="choice_clock">Orologio</string>
-    <string name="choice_clock_auto">Sistema</string>
+    <string name="choice_clock">Formato orario</string>
+    <string name="choice_clock_auto">Predefinito di sistema</string>
     <string name="choice_clock_24h">24 ore</string>
     <string name="choice_clock_12h">12 ore</string>
     <string name="choice_memory">Indicatore memoria</string>
     <string name="choice_memory_off">Nascosto</string>
     <string name="choice_memory_on">Visibile</string>
-    <string name="choice_inputs">Riga ingressi</string>
+    <string name="choice_inputs">Sezione ingressi</string>
     <string name="choice_inputs_on">Visibile</string>
     <string name="choice_inputs_off">Nascosta</string>
     <string name="choice_switch">Apri ingressi con</string>
     <string name="choice_switch_auto">Automatico</string>
     <string name="choice_switch_tv">App della TV</string>
     <string name="choice_switch_home">dumbtv home</string>
-    <string name="choice_wake_input">Mostra all\'avvio</string>
+    <string name="choice_wake_input">Avvia su</string>
     <string name="choice_wake_input_home">Schermata iniziale</string>
-    <string name="choice_idle_input">Passa all\'ingresso iniziale dopo</string>
+    <string name="choice_idle_input">Attesa prima del cambio</string>
     <string name="choice_idle_input_off">Disattivato</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
-    <string name="choice_keep_screen_on">Tempo minimo con lo schermo acceso</string>
+    <string name="choice_keep_screen_on">Sospendi dopo</string>
     <string name="choice_keep_screen_on_default">Predefinito di sistema</string>
     <string name="choice_keep_screen_on_minutes">%1$d min</string>
     <string name="choice_keep_screen_on_hours">%1$d h</string>
-    <string name="choice_keep_screen_on_always">Sempre</string>
+    <string name="choice_keep_screen_on_always">Mai</string>
     <string name="choice_background">Sfondo</string>
     <string name="choice_background_black">Nero</string>
     <string name="choice_background_graphite">Grafite</string>
@@ -138,7 +156,7 @@
     <string name="choice_background_adaptive_tint">Immagine con velatura adattiva</string>
     <string name="choice_background_aurora">Aurora boreale</string>
     <string name="choice_background_video">Video</string>
-    <string name="choice_dim">Oscuramento immagine</string>
+    <string name="choice_dim">Attenuazione</string>
     <string name="choice_rotate">Cambio sfondo</string>
     <string name="choice_rotate_off">Spento</string>
     <string name="choice_rotate_visit">A ogni ritorno alla home</string>
@@ -148,10 +166,10 @@
     <string name="choice_lock">Blocco bambini</string>
     <string name="choice_lock_off">Spento</string>
     <string name="choice_lock_on">Attivo</string>
-    <string name="choice_tile_style">Stile tessere app</string>
+    <string name="choice_tile_style">Stile</string>
     <string name="choice_tile_style_original">Originale</string>
     <string name="choice_tile_style_afterglow">Afterglow</string>
-    <string name="choice_tile_fill">Sfondo tessere</string>
+    <string name="choice_tile_fill">Sfondo</string>
     <string name="choice_tile_fill_clear">Trasparente</string>
     <string name="choice_tile_fill_solid">Pieno</string>
     <string name="choice_chips">Stile pulsanti</string>
@@ -166,7 +184,7 @@
     <string name="choice_library">Banner libreria</string>
     <string name="choice_library_on">Visibile</string>
     <string name="choice_library_off">Nascosto</string>
-    <string name="choice_art">Modalità Arte</string>
-    <string name="choice_art_off">Spenta</string>
-    <string name="choice_art_on">Accesa</string>
+    <string name="choice_art">Pulsante Arte</string>
+    <string name="choice_art_off">Nascosto</string>
+    <string name="choice_art_on">Visibile</string>
 </resources>
