@@ -146,7 +146,7 @@ final class Config {
     static final Choice ART = new Choice("art", "Art mode", "off",
             new String[] {"off", "on"}, new String[] {"Off", "On"});
     /** A Restart chip next to Options: opens the system power menu (see Home#openRestart). */
-    static final Choice RESTART = new Choice("restart", "Restart button", "off",
+    static final Choice RESTART = new Choice("restart", "Power menu button", "off",
             new String[] {"off", "on"}, new String[] {"Hidden", "Shown"});
     static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART, RESTART};
 
