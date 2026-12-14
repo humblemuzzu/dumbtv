@@ -1,0 +1,30 @@
+id: fireos-amazon-aftss-ps7718
+title: "Amazon Fire TV Stick Lite, 2020 (AFTSS), PS7718.5828N"
+contributors:
+  - eddyGJ
+platform: fireos
+status: tested
+tested_on: "PS7718.5828N"
+models:
+  - "AFTSS (sold as Fire TV Stick Lite 1st gen 2020)"
+adb:
+  port: 5555
+  transport: wifi
+developer_mode: >-
+  Settings > My Fire TV > About > press OK on the device name 7 times, then My Fire TV > Developer Options > ADB debugging: ON
+ip_location: "Settings > My Fire TV > About > Network"
+prompts:
+  - name: "USB debugging authorization"
+    blocks_automation: true
+    fix: "tick Always allow from this computer, press Allow on the remote"
+data:
+  packages: data/fireos/packages.txt
+  protected: data/fireos/protected.txt
+  never_disable: data/fireos/never-disable.txt
+  user_apps: data/fireos/user-apps.txt
+quirks:
+  - "com.amazon.neo.minerva.logcat, com.amazon.device_remote_config_sync_service, and com.amazon.whad kept running after disable and were starved (ops off, metered data blocked). Absent: com.amazon.perfcollection, com.amazon.tv.democontent.provider, com.amazon.smarthomemapviewapp. com.android.nfc ships disabled by the system"
+notes: "Fire TV Stick Lite (2020), build PS7718.5828N: full pass with Prime Video kept, Alexa off, 8 optional Amazon apps disabled/uninstalled, and SmartTube 32.56 installed. debloat 57 disabled, 1 uninstalled, 0 protected, 0 suspect; lockdown restricted 8 protected packages; filter at 404 entries blocked update, telemetry, and Alexa hosts; dumbtv home 1.14 bound and HOME lands on it; verify.sh exited 0"
+verify:
+  blocked: data/blocklists/verify-blocked.txt
+  allowed: data/blocklists/verify-allowed.txt
