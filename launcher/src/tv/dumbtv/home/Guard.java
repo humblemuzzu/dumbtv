@@ -137,6 +137,15 @@ public final class Guard extends AccessibilityService {
         }
     }
 
+    /**
+     * Opens the system power menu, for the Restart chip. A global action like BACK or HOME: it
+     * needs no window content, so Guard still reads nothing on screen. False when Guard is off.
+     */
+    static boolean powerMenu() {
+        Guard g = running;
+        return g != null && g.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+    }
+
     private static PendingIntent launch(Context c) {
         Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .setClass(c, Home.class)

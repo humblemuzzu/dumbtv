@@ -1411,10 +1411,13 @@ public final class Home extends Activity {
     }
 
     /**
-     * The Restart chip. An app cannot restart the TV (REBOOT is a system permission), so this
-     * opens the page that has Restart: My Fire TV on Fire OS, About on Android TV and Google TV.
+     * The Restart chip. An app cannot restart the TV (REBOOT is a system permission), so Guard
+     * opens the system power menu, which has Restart; the user picks it. Without Guard (Android
+     * TV, where install.sh uses the Keeper) it opens a settings page instead: My Fire TV on
+     * Fire OS, About elsewhere.
      */
     private void openRestart() {
+        if (Guard.powerMenu()) return;
         Intent fire = FireSettings.device(this);
         if (fire != null) {
             launch(fire, null);
