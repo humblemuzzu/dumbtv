@@ -60,6 +60,7 @@ public final class Keeper extends Service {
         @Override
         public void onReceive(Context c, Intent i) {
             Guard.wokeAt = SystemClock.elapsedRealtime();
+            Home.stayHome = false;
             wakeToInput = Home.wakesToInput(c);
             note("keeper: screen on, home " + (Home.inFront ? "in front" : "not in front"));
             if (Home.inFront) Home.woke();

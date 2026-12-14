@@ -150,14 +150,15 @@ public final class Input extends Activity {
 
     /**
      * Inactivity timeout on the home screen before switching to the startup input.
-     * Values in minutes, or "off".
+     * Values in minutes, "instant", or "off".
      */
     static Config.Choice idleChoice(Config cfg) {
         String current = cfg.get(Config.IDLE_INPUT, "off");
         if ("0".equals(current)) current = "off";
-        List<String> values = new ArrayList<>(Arrays.asList("off", "1", "2", "3", "4", "5", "10", "15", "30"));
+        List<String> values = new ArrayList<>(Arrays.asList(
+                "off", Config.IDLE_INSTANT, "1", "2", "3", "4", "5", "10", "15", "30"));
         List<String> names = new ArrayList<>(Arrays.asList(
-                "Off", "1 minute", "2 minutes", "3 minutes", "4 minutes",
+                "Off", "Instant", "1 minute", "2 minutes", "3 minutes", "4 minutes",
                 "5 minutes", "10 minutes", "15 minutes", "30 minutes"
         ));
         if (!values.contains(current) && current.matches("[1-9][0-9]{0,3}")) {
@@ -255,12 +256,19 @@ public final class Input extends Activity {
         super.onDestroy();
     }
 
-    /** BACK leaves; Menu or Info shows the input's name again. Other keys go to the input. */
+    /**
+     * BACK leaves, and keeps the home screen up until the next wake even with
+     * {@code idle_input=instant}. Menu or Info shows the input's name again. Other keys go to the
+     * input.
+     */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_BACK:
-                if (e.getAction() == KeyEvent.ACTION_UP) finish();
+                if (e.getAction() == KeyEvent.ACTION_UP) {
+                    Home.stayHome = true;
+                    finish();
+                }
                 return true;
             case KeyEvent.KEYCODE_MENU:
             case KeyEvent.KEYCODE_INFO:

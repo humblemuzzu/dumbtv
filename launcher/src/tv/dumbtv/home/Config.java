@@ -43,10 +43,12 @@ final class Config {
      */
     static final String WAKE_INPUT = "wake_input";
     /**
-     * How long on home with no key pressed before switching to {@link #WAKE_INPUT}, in minutes.
-     * "off", unset or 0 disables the idle switch.
+     * How long on home with no key pressed before switching to {@link #WAKE_INPUT}, in minutes,
+     * or {@link #IDLE_INSTANT}. "off", unset or 0 disables the idle switch.
      */
     static final String IDLE_INPUT = "idle_input";
+    /** {@link #IDLE_INPUT} value: switch as soon as the home screen comes up. */
+    static final String IDLE_INSTANT = "instant";
     /**
      * Stops {@code idle_input}: "off", or until an epoch time in ms. Unset or "0" lets it run.
      */

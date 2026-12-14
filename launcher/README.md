@@ -146,9 +146,11 @@ For a TV that mostly shows one source (a Chromecast, a cable box):
   an Apple TV turning the TV on) opens the input too: the Keeper replaces Amazon's loading
   screen, which on some TVs waits 15 s for an input switch that never comes.
 - **Options › Switch to startup input after**: after that long on home with no key pressed (1 to 30
-  minutes, or Off), switch to the startup input. Set it below the screensaver delay
+  minutes, Instant, or Off), switch to the startup input. Set it below the screensaver delay
   (Settings, 5 minutes by default) and the input's own picture, such as a Chromecast's
   ambient photos, takes the screensaver's place. HOME still returns to the home screen.
+  **Instant** switches as soon as the home screen comes up, for a TV that should always
+  show that input; BACK on the input keeps the home screen up until the TV next turns on.
   Saved as `idle_input` in the settings file. `idle_pause=off` stops the idle switch,
   and `idle_pause=<epoch ms>` stops it until then.
 
@@ -256,7 +258,7 @@ inputs=on
 switch=auto
 # home, or an input's id (Options › Show on startup)
 wake_input=home
-# off, or minutes on the home screen before wake_input opens (Options › Switch to startup input after)
+# off, instant, or minutes on the home screen before wake_input opens (Options › Switch to startup input after)
 idle_input=off
 # unset, off, or an epoch time in ms until which idle_input waits
 idle_pause=

@@ -99,6 +99,7 @@ public final class Guard extends AccessibilityService {
         public void onReceive(Context c, Intent i) {
             wokeAt = SystemClock.elapsedRealtime();
             handler.removeCallbacks(unseenWake);
+            Home.stayHome = false;
             log("screen on");
             if (Home.inFront) Home.woke();
             else if (!paused && onAmazonHome) launchWhenCovered();

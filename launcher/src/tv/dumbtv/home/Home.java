@@ -74,6 +74,11 @@ public final class Home extends Activity {
     private static Home current;
     /** A wake older than this is not acted on: Home was resumed for another reason. */
     private static final long WAKE_WINDOW_MS = 10_000;
+    /**
+     * Set when BACK leaves an input, cleared when the screen comes on: {@code idle_input=instant}
+     * then leaves the home screen alone until the next wake, so Options stays reachable.
+     */
+    static volatile boolean stayHome;
     private final Runnable idle = this::idleInput;
     private boolean resumed, landed, unlockOpened;
     private String lastFocusedKind;
@@ -341,7 +346,7 @@ public final class Home extends Activity {
         registerReceiver(time, f);
         tick();
         current = this;
-        if (!wakeInput()) scheduleIdle();
+        if (!wakeInput()) scheduleIdle(true);
     }
 
     /** Guard saw the screen come on while this screen was already resumed. */
@@ -377,18 +382,25 @@ public final class Home extends Activity {
      * {@code idle_input=<minutes>}: after that long on the home screen with no key pressed, open
      * the {@code wake_input}. Set it below the screensaver delay (Settings, 5 minutes by default)
      * and the input's own picture takes the screensaver's place.
+     *
+     * {@code idle_input=instant} opens it as the home screen comes up ({@code resume}), never
+     * after a key pressed on it, and not after BACK left the input ({@link #stayHome}).
      */
-    private void scheduleIdle() {
+    private void scheduleIdle(boolean resume) {
         ui.removeCallbacks(idle);
+        if (!wakesToInput(this) || idlePaused()) return;
+        String after = cfg.get(Config.IDLE_INPUT, "0").trim();
+        if (Config.IDLE_INSTANT.equals(after)) {
+            if (resume && !stayHome) ui.post(idle);
+            return;
+        }
         int minutes;
         try {
-            minutes = Integer.parseInt(cfg.get(Config.IDLE_INPUT, "0").trim());
+            minutes = Integer.parseInt(after);
         } catch (NumberFormatException e) {
             minutes = 0;
         }
-        String id = cfg.get(Config.WAKE_INPUT, null);
-        if (minutes <= 0 || id == null || "home".equals(id) || "off".equals(id) || idlePaused()) return;
-        ui.postDelayed(idle, minutes * 60_000L);
+        if (minutes > 0) ui.postDelayed(idle, minutes * 60_000L);
     }
 
     /** {@link Config#IDLE_PAUSE}: "off", or a time in the future. */
@@ -492,7 +504,7 @@ public final class Home extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        if (resumed) scheduleIdle();
+        if (resumed) scheduleIdle(false);
         if (moving == null) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             switch (e.getKeyCode()) {
