@@ -71,7 +71,8 @@ public final class Guard extends AccessibilityService {
     private static volatile boolean paused;
     private static Guard running;
     /**
-     * elapsedRealtime of the last screen-on, 0 once {@link Home} has acted on it. Home reads it to
+     * elapsedRealtime of the last screen-on, 0 once {@link Home} has acted on it. Set here, and by
+     * {@link Keeper} on Fire OS 6, where this service cannot run. Home reads it to
      * go on to the {@code wake_input} from home.conf; the resume and the broadcast arrive in either
      * order, so both sides check.
      */

@@ -141,8 +141,10 @@ For a TV that mostly shows one source (a Chromecast, a cable box):
 
 - **Options › Show on startup**: pick whether the TV wakes to the Home screen or
   directly to an input (HDMI 1, Chromecast, Live TV, etc.). Saved as `wake_input`
-  in [the settings file](#the-settings-file). Fire OS 7 and 8 only: the wake is seen by
-  the HOME guard, which Fire OS 6 does not run.
+  in [the settings file](#the-settings-file). The HOME guard sees the wake on Fire OS 7
+  and 8, and the Keeper on Fire OS 6. On Fire OS 6 a wake by HDMI-CEC (a source such as
+  an Apple TV turning the TV on) opens the input too: the Keeper replaces Amazon's loading
+  screen, which on some TVs waits 15 s for an input switch that never comes.
 - **Options › Switch to startup input after**: after that long on home with no key pressed (1 to 30
   minutes, or Off), switch to the startup input. Set it below the screensaver delay
   (Settings, 5 minutes by default) and the input's own picture, such as a Chromecast's

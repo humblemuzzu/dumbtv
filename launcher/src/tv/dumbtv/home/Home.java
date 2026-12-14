@@ -354,12 +354,23 @@ public final class Home extends Activity {
      * instead of staying on the home screen. Returns whether it did.
      */
     private boolean wakeInput() {
-        long at = Guard.wokeAt;
-        if (at == 0 || SystemClock.elapsedRealtime() - at > WAKE_WINDOW_MS) return false;
+        if (!wokeRecently()) return false;
         Guard.wokeAt = 0;
         if (!openConfiguredInput("wake")) return false;
         Guard.shown(); // the input goes on top at once; do not keep the cover up over it
         return true;
+    }
+
+    /** The screen came on recently and no Home has acted on it yet. Read on any thread. */
+    static boolean wokeRecently() {
+        long at = Guard.wokeAt;
+        return at != 0 && SystemClock.elapsedRealtime() - at <= WAKE_WINDOW_MS;
+    }
+
+    /** Whether {@code wake_input} names an input rather than the home screen. Main thread. */
+    static boolean wakesToInput(Context c) {
+        String id = Config.get(c).get(Config.WAKE_INPUT, null);
+        return id != null && !"home".equals(id) && !"off".equals(id);
     }
 
     /**

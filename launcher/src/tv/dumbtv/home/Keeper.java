@@ -7,11 +7,14 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
+import android.os.SystemClock;
 
 /**
  * Watches for Amazon's launcher coming back to the foreground and puts dumbtv home back on top.
@@ -21,11 +24,23 @@ import android.os.IBinder;
  * `appops set tv.dumbtv.home GET_USAGE_STATS allow`) and calls moveTaskToFront, which is not an
  * activity launch and therefore escapes the 5 s app-switch delay. The alarm path is only the
  * first-start fallback, before a Home task exists.
+ *
+ * It also stands in for Guard's screen-on receiver, so Home opens the {@code wake_input} on
+ * Fire OS 6 too. Going to standby, Fire OS 6 brings Amazon's home to the front and this service
+ * puts ours back, which finishes an open Input: without the receiver the TV always woke on home.
+ *
+ * A wake by HDMI-CEC (an Apple TV's One Touch Play) shows Amazon's loading screen, which waits
+ * for an input switch that a Toshiba AFTKMST12 never makes ("Input not ready for device: 4;
+ * buffering the command") and gives up after 15 s. With a {@code wake_input} set, this service
+ * puts Home over it at once, and Home opens that input.
  */
 public final class Keeper extends Service {
     private static final String AMAZON_PKG = "com.amazon.tv.launcher";
     // Only the home activity, never Settings/search/other KFTV screens.
     private static final String AMAZON_HOME = "com.amazon.tv.launcher.ui.HomeActivity_vNext";
+    /** Amazon's loading screen for a key or a CEC wake; see the class comment. */
+    private static final String AMAZON_LOADING =
+            "com.amazon.tv.keypolicymanager.interstitial.AppInterstitial";
     private static final long POLL_MS = 250;
     private static final long DEBOUNCE_MS = 1500;
 
@@ -35,6 +50,21 @@ public final class Keeper extends Service {
     private UsageStatsManager usage;
     private long lastLaunch;
     private String topClass;
+    /** Whether the last wake should end on an input; read on the worker thread. */
+    private volatile boolean wakeToInput;
+    /**
+     * Like Guard's: Home reads {@link Guard#wokeAt} when it resumes, and is told directly when it
+     * resumed first. Runs on the main thread, as Home.woke() and the settings read must.
+     */
+    private final BroadcastReceiver screenOn = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            Guard.wokeAt = SystemClock.elapsedRealtime();
+            wakeToInput = Home.wakesToInput(c);
+            note("keeper: screen on, home " + (Home.inFront ? "in front" : "not in front"));
+            if (Home.inFront) Home.woke();
+        }
+    };
 
     /** Lets Amazon's home stay on screen until the user opens another app, like Guard.pause(). */
     static void pause() {
@@ -76,10 +106,15 @@ public final class Keeper extends Service {
         worker = new Handler(thread.getLooper());
         worker.post(poll);
         worker.postDelayed(this::firstStart, 2500);
+        registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON));
     }
 
     @Override
     public void onDestroy() {
+        try {
+            unregisterReceiver(screenOn);
+        } catch (IllegalArgumentException ignored) {
+        }
         if (thread != null) thread.quitSafely();
         super.onDestroy();
     }
@@ -120,6 +155,13 @@ public final class Keeper extends Service {
         long now = System.currentTimeMillis();
         String top = top(now);
         if (top == null) return;
+        if (AMAZON_LOADING.equals(topClass) && wakeToInput && !paused && Home.wokeRecently()) {
+            if (now - lastLaunch >= DEBOUNCE_MS) {
+                note("keeper: loading screen after a wake, bringing home forward");
+                launch(now);
+            }
+            return;
+        }
         if (!AMAZON_PKG.equals(top)) {
             if (!"com.android.systemui".equals(top) && !"android".equals(top)) paused = false;
             return;
