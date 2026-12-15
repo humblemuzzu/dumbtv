@@ -23,7 +23,6 @@ amzdigitaldownloads.edgesuite.net
 device-messaging-na.amazon.com
 
 # device telemetry and registration
-arcus-uswest.amazon.com
 arcus.amazon.com
 device-metrics-us.amazon.com
 device-metrics-us-2.amazon.com

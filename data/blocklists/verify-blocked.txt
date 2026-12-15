@@ -3,6 +3,6 @@
 # expects api.amazonalexa.com blocked with ALEXA=0 and device-messaging-na.amazon.com
 # with PRIME=0.
 softwareupdates.amazon.com
-arcus-uswest.amazon.com
+arcus.amazon.com
 unagi-zaz.amazon.com
 unagi-na.amazon.com
