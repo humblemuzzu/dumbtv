@@ -18,7 +18,7 @@ RELEASE = re.search(r'^VERSION=(\S+)', (ROOT / 'launcher/version.env').read_text
 
 
 class VerifyTests(unittest.TestCase):
-    BLOCKED = ['softwareupdates.amazon.com', 'arcus-uswest.amazon.com',
+    BLOCKED = ['softwareupdates.amazon.com', 'arcus.amazon.com',
                'unagi-zaz.amazon.com', 'unagi-na.amazon.com']
     ALLOWED = ['www.youtube.com', 'i.ytimg.com',
                'appstore-tv-prod-na.amazon.com', 'm.media-amazon.com']
