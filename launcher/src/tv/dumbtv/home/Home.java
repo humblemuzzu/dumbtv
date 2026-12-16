@@ -1392,7 +1392,8 @@ public final class Home extends Activity {
     /**
      * Fire OS answers the generic settings action with a stub that reopens Amazon's home, which
      * Guard then replaces with ours. The TV settings entry point opens the real settings screen,
-     * except on Fire OS 6, where that page draws off the top of the screen: see FireSettings.
+     * except where that page draws off the top of the screen (Fire OS 6, and Fire OS 7 with an
+     * older Amazon home app): see FireSettings.
      */
     private void openSettings() {
         Intent tvSettings = new Intent(Intent.ACTION_MAIN)

@@ -10,9 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Settings chip on Fire OS 6 (issue #77). Amazon's standalone settings page draws its first
- * row above the top of the screen there, so the chip opens a short list instead: the sections a
- * third-party app may start directly, then Amazon's own settings row for everything else.
+ * The Settings chip on Fire OS 6 (issue #77) and on Fire OS 7 with an older Amazon home app (see
+ * {@link SettingsPage}). Amazon's standalone settings page draws its first row above the top of the
+ * screen there, so the chip opens a short list instead: the sections a third-party app may start
+ * directly, then Amazon's own settings row for everything else.
  *
  * The sections are the intents Amazon's settings row sends (CardPushService in
  * com.amazon.tv.settings.v2), in its order. A section is listed only when its screen is installed,
@@ -51,9 +52,18 @@ final class FireSettings {
 
     /** True where the chip should open {@link #sections} rather than the TV's settings page. */
     static boolean applies(PackageManager pm, Intent tvSettings) {
-        if (android.os.Build.VERSION.SDK_INT >= 26) return false;
         ComponentName target = tvSettings.resolveActivity(pm);
-        return target != null && MAIN_SETTINGS.equals(target.getClassName());
+        return target != null && MAIN_SETTINGS.equals(target.getClassName())
+                && SettingsPage.cutOff(android.os.Build.VERSION.SDK_INT,
+                        version(pm, target.getPackageName()));
+    }
+
+    private static int version(PackageManager pm, String pkg) {
+        try {
+            return pm.getPackageInfo(pkg, 0).versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
     }
 
     /** The sections this TV lets us open, then Amazon's settings row (labelled {@link #ALL}). */
