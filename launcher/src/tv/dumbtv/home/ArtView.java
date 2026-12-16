@@ -10,6 +10,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Region;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,6 +48,11 @@ import java.util.List;
 final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
     private static final long CAPTION = 6_000L;
     private final long every;
+    private final boolean framed;
+    private final RectF view = new RectF();
+    private final TextPaint head = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint sub = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint clock = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final List<String[]> works = new ArrayList<>();
@@ -73,6 +79,14 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
 
     private final Runnable hideCaption = () -> captionFade = animate(caption, 0f, 1200, v -> caption = v);
 
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            invalidate();
+            ui.postDelayed(this, 30_000L);
+        }
+    };
+
     /** Left/right on the remote: the painting before or after, and the wait starts over. */
     void step(int by) {
         if (fade != null && fade.isRunning()) return;
@@ -89,8 +103,13 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
 
     /** {@code everyMs}: how long each painting stays before the next one. */
     ArtView(Context c, long everyMs) {
+        this(c, everyMs, false);
+    }
+
+    ArtView(Context c, long everyMs, boolean frame) {
         super(c);
         every = everyMs;
+        framed = frame;
         setWillNotDraw(false);
         File[] media = c.getExternalMediaDirs();
         dir = new File(media.length > 0 && media[0] != null ? media[0] : c.getFilesDir(), "art");
@@ -105,6 +124,23 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         surface.getHolder().setFormat(PixelFormat.RGBX_8888);
         surface.getHolder().addCallback(this);
         addView(surface, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        if (framed) {
+            addView(new Console.Frame(c), new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+            head.setTypeface(Console.FACE);
+            head.setTextScaleX(Console.NARROW);
+            head.setColor(Console.ORANGE);
+            head.setTextSize(Ui.dp(c, 44));
+            head.setLetterSpacing(0.04f);
+            sub.setTypeface(Console.FACE);
+            sub.setTextScaleX(Console.NARROW);
+            sub.setColor(Console.LAVENDER);
+            sub.setTextSize(Ui.dp(c, 20));
+            sub.setLetterSpacing(0.08f);
+            clock.set(sub);
+            clock.setColor(Console.GOLD);
+            clock.setTextAlign(Paint.Align.RIGHT);
+            ui.post(tick);
+        }
         black.setColor(0xFF000000);
         // white on the painting itself, with a soft shadow to stay readable on light areas
         title.setTypeface(Ui.LIGHT);
@@ -186,6 +222,15 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
     }
 
     @Override
+    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        super.onSizeChanged(w, h, oldW, oldH);
+        Context c = getContext();
+        view.set(Ui.dp(c, Console.inset()), Ui.dp(c, Console.contentTop()),
+                w - Ui.dp(c, 24), h - Ui.dp(c, Console.BOTTOM));
+        paint();
+    }
+
+    @Override
     public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
         paint();
     }
@@ -239,7 +284,7 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         ui.removeCallbacks(hideCaption);
         if (captionFade != null) captionFade.cancel();
         captionFade = animate(0f, 1f, 600, v -> caption = v);
-        ui.postDelayed(hideCaption, CAPTION);
+        if (!framed) ui.postDelayed(hideCaption, CAPTION);
     }
 
     private void paint() {
@@ -248,7 +293,8 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         if (c == null) return;
         try {
             c.drawColor(0xFF000000);
-            c.drawBitmap(shown, crop(shown), new Rect(0, 0, c.getWidth(), c.getHeight()), image);
+            if (framed && getWidth() > 0) c.drawBitmap(shown, null, fit(shown, c.getWidth() / (float) getWidth()), image);
+            else c.drawBitmap(shown, crop(shown), new Rect(0, 0, c.getWidth(), c.getHeight()), image);
         } finally {
             surface.getHolder().unlockCanvasAndPost(c);
         }
@@ -281,6 +327,14 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         return BitmapFactory.decodeFile(f.getPath(), o);
     }
 
+    private RectF fit(Bitmap b, float scale) {
+        float vw = view.width() * scale, vh = view.height() * scale;
+        float k = Math.min(vw / b.getWidth(), vh / b.getHeight());
+        float w = b.getWidth() * k, h = b.getHeight() * k;
+        float x = view.left * scale + (vw - w) / 2, y = view.top * scale + (vh - h) / 2;
+        return new RectF(x, y, x + w, y + h);
+    }
+
     /** The middle of the painting at the panel's proportions: 16:9 pictures are used whole. */
     private Rect crop(Bitmap b) {
         float screen = (float) panelW / panelH, art = (float) b.getWidth() / b.getHeight();
@@ -301,6 +355,10 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
             title.setTextAlign(Paint.Align.RIGHT);
             return;
         }
+        if (framed) {
+            drawFramed(canvas);
+            return;
+        }
         if (cover > 0) {
             black.setAlpha(Math.round(255 * cover));
             canvas.drawRect(0, 0, getWidth(), getHeight(), black);
@@ -318,5 +376,29 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
             CharSequence who = TextUtils.ellipsize(by, byline, room, TextUtils.TruncateAt.END);
             canvas.drawText(who, 0, who.length(), x, y + Ui.dp(getContext(), 22), byline);
         }
+    }
+
+    private void drawFramed(Canvas canvas) {
+        Context c = getContext();
+        if (cover > 0) {
+            black.setAlpha(Math.round(255 * cover));
+            canvas.drawRect(view, black);
+        }
+        float x = Ui.dp(c, Console.inset()), right = getWidth() - Ui.dp(c, 24);
+        float top = Ui.dp(c, Console.TOP), headBar = top + Ui.dp(c, Console.HEAD);
+        canvas.drawText(Console.now(c), right, top + Ui.dp(c, 24), clock);
+        if (index < 0) return;
+        String[] w = works.get(index);
+        String name = (w.length > 1 && !w[1].isEmpty() ? w[1] : w[0]).toUpperCase(java.util.Locale.ROOT);
+        String by = w.length > 3 && !w[3].isEmpty() ? w[2] + "  \u2022  " + w[3] : w.length > 2 ? w[2] : "";
+        by = by.toUpperCase(java.util.Locale.ROOT);
+        String count = String.format(java.util.Locale.ROOT, "%02d / %02d", index + 1, works.size());
+        float room = right - x - Ui.dp(c, 360);
+        head.setAlpha(Math.round(255 * Math.max(caption, 0.2f)));
+        sub.setAlpha(head.getAlpha());
+        CharSequence t = TextUtils.ellipsize(name, head, room, TextUtils.TruncateAt.END);
+        canvas.drawText(t, 0, t.length(), x, headBar - Ui.dp(c, 44), head);
+        CharSequence b = TextUtils.ellipsize(by + "     " + count, sub, room, TextUtils.TruncateAt.END);
+        canvas.drawText(b, 0, b.length(), x, headBar - Ui.dp(c, 14), sub);
     }
 }

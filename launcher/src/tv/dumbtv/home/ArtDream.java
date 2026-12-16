@@ -19,7 +19,7 @@ public final class ArtDream extends DreamService {
         setInteractive(true);
         setFullscreen(true);
         ArtView.translucent(getWindow());
-        art = new ArtView(this, EVERY);
+        art = new ArtView(this, EVERY, Config.get(this).console());
         setContentView(art);
     }
 
