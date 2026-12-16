@@ -83,6 +83,8 @@ you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings 
 | Library banner | shown (default), hidden. It only appears once a library folder holds titles (see below) |
 | Icon pack | off, or an installed icon pack; reads "None installed" until one is ([Icon packs](#icon-packs)) |
 | Art mode | off (default), on: an Art button next to Options opens [Art mode](#art-mode) |
+| Style | classic (default), console: a framed panel look, see [Console style](#console-style) |
+| Console star field, Console sounds, Console background sound | on (default), off: only used with Style › Console |
 
 Icons are loaded at the highest density the app ships, so they stay sharp at tile size.
 
@@ -392,6 +394,49 @@ still goes to sleep at the secure setting `sleep_timeout`. Back to Amazon's:
 adb shell settings put secure screensaver_components com.amazon.ftv.screensaver/.app.services.ScreensaverService
 ```
 
+### Console style
+
+Options › Style › Console draws the home screen as a framed panel: rounded orange and
+lavender bars with elbows down the left side, apps and inputs as coloured pills with
+their icon and an uppercase name, Options and Settings as pills, and a large condensed
+clock. Classic stays the default, and switching back restores it as it was. In Console
+style:
+
+- a slow star field moves behind the frame (Console star field › Off stops it);
+- a short blip or chirp plays on each focus move and on open (Console sounds › Off). The
+  two sounds ship with the launcher; `blip` and `chirp` files in `sounds/` in the media
+  folder replace them;
+- `sounds/ambient.ogg` (or `.mp3`, `.wav`), when it is there, loops quietly while the
+  home screen is in front (Console background sound › Off);
+- App tile style, Tile fill and Chip style do not apply; Tiles and Layout still do;
+- Art mode and its screensaver show the painting inside the same frame, with the title,
+  artist and date above it and the date and time on the right.
+
+```sh
+adb shell mkdir -p /sdcard/Android/media/tv.dumbtv.home/sounds
+adb push ambient.ogg /sdcard/Android/media/tv.dumbtv.home/sounds/
+```
+
+**Space video screensaver.** A video from `space/` in the media folder plays muted and
+looped behind the frame, from a random point, with its file name as the title and the
+date and time on the right; `sounds/ambient.*` plays with it when present. Nothing is
+downloaded: push any video you have the rights to (`.mp4`, `.mkv` or `.webm`).
+
+```sh
+adb shell mkdir -p /sdcard/Android/media/tv.dumbtv.home/space
+adb push nebula.mp4 /sdcard/Android/media/tv.dumbtv.home/space/
+adb shell settings put secure screensaver_components tv.dumbtv.home/tv.dumbtv.home.SpaceDream
+```
+
+To see it without waiting for the screensaver:
+`adb shell am start -n tv.dumbtv.home/.ArtScreen --ez space true`. Any key goes back.
+
+**Pictures for Art mode.** `art/fetch.py` in this repository downloads a set of public
+domain astronomy pictures (Trouvelot, Cellarius, Lowell, Van Gogh, NASA and ESA
+telescope images) from Wikimedia Commons, skips any whose licence there is not public
+domain, and writes `art.txt` for them. Run it on a computer in an empty folder, then
+push the pictures as above.
+
 ### Fire OS 8: where adb can write
 
 On Fire OS 8 (Android 11) `/sdcard/Android/data/<app>` is closed to `adb`: listing,
@@ -546,6 +591,10 @@ Delete both to stop.
 | `src/.../ArtView.java` | Art mode: `art/` and `art.txt`, the 4K SurfaceView, the fade and the caption |
 | `src/.../ArtScreen.java` | Art mode from the Art button |
 | `src/.../ArtDream.java` | Art mode as the screensaver |
+| `src/.../Console.java` | Console style: colours, the frame, pills, the media folder sounds |
+| `src/.../Starfield.java` | the Console style star field |
+| `src/.../SpaceView.java` | a looped video from `space/` inside the Console frame |
+| `src/.../SpaceDream.java` | the space video as the screensaver |
 | `src/.../BootReceiver.java` | restarts the Keeper after a boot or an update |
 | `build.sh` | aapt2, javac, d8, zipalign, apksigner |
 | `install.sh` | download and checksum (or `--build`), install, HOME hook, `--undo` |
