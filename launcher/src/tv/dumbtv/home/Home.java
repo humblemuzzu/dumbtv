@@ -14,6 +14,9 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.media.SoundPool;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -106,6 +109,11 @@ public final class Home extends Activity {
     private final Map<String, IconPack> packs = new HashMap<>();
     /** The installed icon packs, package -> name, read on io; UI thread. */
     private Map<String, String> iconPacks = new HashMap<>();
+    private boolean console, alternate;
+    private SoundPool sounds;
+    private int blip, chirp;
+    private Starfield stars;
+    private MediaPlayer ambient;
 
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override
@@ -164,11 +172,12 @@ public final class Home extends Activity {
 
         Row(String kind, String name, LinearLayout parent) {
             this.kind = kind;
-            int edge = dp(56), bleed = dp(14);
-            title = Ui.text(Home.this, 12, Ui.FAINT, Ui.MEDIUM);
+            int edge = console ? dp(Console.inset()) : dp(56), bleed = dp(14);
+            title = console ? Ui.text(Home.this, 16, Console.GOLD, Console.FACE) : Ui.text(Home.this, 12, Ui.FAINT, Ui.MEDIUM);
+            if (console) title.setTextScaleX(Console.NARROW);
             title.setText(name.toUpperCase(Locale.ROOT));
             title.setLetterSpacing(0.14f);
-            title.setPadding(edge, dp(20), edge, dp(2));
+            title.setPadding(edge, console ? dp(4) : dp(20), edge, dp(2));
             strip = new LinearLayout(Home.this);
             strip.setClipChildren(false);
             strip.setClipToPadding(false);
@@ -188,7 +197,7 @@ public final class Home extends Activity {
             scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
             scroll.setClipChildren(false);
             scroll.setClipToPadding(false);
-            scroll.setPadding(edge - bleed, 0, edge - bleed, 0);
+            scroll.setPadding(edge - bleed, 0, console ? dp(40) : edge - bleed, 0);
             scroll.addView(strip, new FrameLayout.LayoutParams(WRAP, WRAP));
             grid = new Grid(Home.this);
             grid.setPadding(edge, dp(12), edge, dp(8));
@@ -215,6 +224,8 @@ public final class Home extends Activity {
         super.onCreate(state);
         Future<List<Item>> catalog = io.submit(() -> Catalog.apps(this));
         cfg = Config.get(this);
+        console = cfg.console();
+        if (console) loadSounds();
         Future<Map<String, Long>> times = recentFor(Catalog.APPS) == null ? null
                 : io.submit(() -> Recent.times(this));
         tv = (TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
@@ -335,6 +346,8 @@ public final class Home extends Activity {
         refreshRecent();
         loadLibrary();
         hero.start();
+        showStars();
+        startAmbient();
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_TIME_CHANGED);
         f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -433,6 +446,8 @@ public final class Home extends Activity {
         if (current == this) current = null;
         ui.removeCallbacks(idle);
         hero.stop();
+        if (stars != null) stars.stop();
+        stopAmbient();
         aurora.stop();
         backdrop.pause();
         stopColorAnimation();
@@ -447,6 +462,7 @@ public final class Home extends Activity {
         if (tv != null) tv.unregisterCallback(inputWatch);
         io.shutdownNow();
         colorIo.shutdownNow();
+        if (sounds != null) sounds.release();
         super.onDestroy();
     }
 
@@ -622,6 +638,11 @@ public final class Home extends Activity {
         root.addView(shade, new FrameLayout.LayoutParams(MATCH, MATCH));
         tint = new View(this);
         root.addView(tint, new FrameLayout.LayoutParams(MATCH, MATCH));
+        if (console) {
+            stars = new Starfield(this);
+            root.addView(stars, new FrameLayout.LayoutParams(MATCH, MATCH));
+            root.addView(new Console.Frame(this), new FrameLayout.LayoutParams(MATCH, MATCH));
+        }
 
         ScrollView scroll = new ScrollView(this) {
             /** Scrolls in whole rows: the focused row shows complete, and a row starts at the top edge. */
@@ -748,18 +769,23 @@ public final class Home extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setClipChildren(false);
         column.setClipToPadding(false);
-        column.setPadding(0, dp(40), 0, dp(32));
+        column.setPadding(0, topPad(), 0, dp(32));
         scroll.addView(column, new FrameLayout.LayoutParams(MATCH, WRAP));
 
         head = new LinearLayout(this);
         head.setClipChildren(false);
         head.setClipToPadding(false);
         head.setGravity(Gravity.TOP);
-        head.setPadding(dp(56), 0, dp(56), dp(12));
+        head.setPadding(console ? dp(Console.inset()) : dp(56), 0, dp(56), dp(12));
         LinearLayout when = new LinearLayout(this);
         when.setOrientation(LinearLayout.VERTICAL);
-        clock = Ui.text(this, 52, Ui.TEXT, Ui.LIGHT);
-        date = Ui.text(this, 15, Ui.MUTED, Ui.MEDIUM);
+        clock = console ? Ui.text(this, 58, Console.ORANGE, Console.FACE) : Ui.text(this, 52, Ui.TEXT, Ui.LIGHT);
+        date = console ? Ui.text(this, 18, Console.GOLD, Console.FACE) : Ui.text(this, 15, Ui.MUTED, Ui.MEDIUM);
+        if (console) {
+            clock.setTextScaleX(Console.NARROW);
+            date.setTextScaleX(Console.NARROW);
+            head.setMinimumHeight(dp(Console.contentTop() - Console.TOP - 10));
+        }
         date.setPadding(dp(2), dp(8), 0, 0);
         when.addView(clock);
         when.addView(date);
@@ -793,7 +819,7 @@ public final class Home extends Activity {
             if (has) focusBackground(null);
         });
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(MATCH, dp(220));
-        heroLp.leftMargin = dp(56);
+        heroLp.leftMargin = console ? dp(Console.inset()) : dp(56);
         heroLp.rightMargin = dp(56);
         heroLp.topMargin = dp(2);
         column.addView(hero, heroLp);
@@ -871,7 +897,11 @@ public final class Home extends Activity {
      * {@code mark} are the two layers {@link Ui#chipIcon} tints; {@link #apply} draws them.
      */
     private TextView chip(String label, int shape, int mark, View.OnClickListener click) {
-        TextView v = Ui.text(this, 14, Ui.TEXT, Ui.MEDIUM);
+        TextView v = console ? Ui.text(this, 15, Ui.TEXT, Console.FACE) : Ui.text(this, 14, Ui.TEXT, Ui.MEDIUM);
+        if (console) {
+            v.setTextScaleX(Console.NARROW);
+            v.setAllCaps(true);
+        }
         v.setTag(new int[] {shape, mark});
         v.setContentDescription(label);
         v.setGravity(Gravity.CENTER);
@@ -881,7 +911,10 @@ public final class Home extends Activity {
         v.setOnFocusChangeListener((view, has) -> {
             chipLook(v, has);
             view.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(110).start();
-            if (has) focusBackground(null);
+            if (has) {
+                focusBackground(null);
+                focusSound();
+            }
         });
         chipLook(v, false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(WRAP, WRAP);
@@ -893,7 +926,7 @@ public final class Home extends Activity {
     }
 
     private boolean iconChips() {
-        return "icons".equals(cfg.get(Config.CHIPS));
+        return !console && "icons".equals(cfg.get(Config.CHIPS));
     }
 
     /** Text and padding for the chip style: the name always for text, on focus only for icons. */
@@ -910,11 +943,17 @@ public final class Home extends Activity {
     }
 
     private void apply() {
+        if (console != cfg.console()) {
+            recreate();
+            return;
+        }
         applied = cfg.version();
         int accent = cfg.accent();
         boolean icons = iconChips();
+        int pill = 0;
         for (TextView c : chips) {
-            Ui.focusStyle(c, accent, Ui.CHIP_IDLE, dp(icons ? 21 : 18));
+            if (console) Ui.focusStyle(c, 0xFFF4F4F6, Console.pill(++pill), dp(18), 0xFF000000);
+            else Ui.focusStyle(c, accent, Ui.CHIP_IDLE, dp(icons ? 21 : 18));
             int[] art = (int[]) c.getTag();
             c.setCompoundDrawablesRelative(icons ? Ui.chipIcon(getDrawable(art[0]), getDrawable(art[1]),
                     accent, dp(22)) : null, null, null, null);
@@ -926,6 +965,9 @@ public final class Home extends Activity {
         meter.setAccent(accent);
         hero.setAccent(accent);
         spacer.setVisibility(atBottom() ? View.VISIBLE : View.GONE);
+        showStars();
+        if ("on".equals(cfg.get(Config.AMBIENT))) startAmbient();
+        else stopAmbient();
         apps.title.setText(getString("on".equals(cfg.get(Config.ALL_APPS))
                 ? R.string.row_pinned_apps : R.string.row_apps).toUpperCase(Locale.ROOT));
         String state = artState();
@@ -980,7 +1022,7 @@ public final class Home extends Activity {
                 hero.setEntries(list);
                 if (was && !heroShown()) focusFirst();
                 // A shorter top keeps the clock, banner and apps row on one screen.
-                column.setPadding(0, heroShown() ? dp(26) : dp(40), 0, column.getPaddingBottom());
+                column.setPadding(0, topPad(), 0, column.getPaddingBottom());
                 adjustAppRowPosition();
             });
         });
@@ -1025,12 +1067,13 @@ public final class Home extends Activity {
                 row == allApps ? apps.all : row.all, recentFor(row.kind))
                 : new ArrayList<>();
         int[] size = cardSize();
-        int w = size[0], h = Catalog.isApp(row.kind) ? size[1] : Math.round(size[1] * 0.56f);
+        int w = size[0], h = Catalog.isApp(row.kind) || console ? size[1] : Math.round(size[1] * 0.56f);
         String labels = cfg.get(Config.LABELS);
         int accent = cfg.accent();
         int index = 0, restore = -1;
         for (Item it : shown) {
-            Tile t = new Tile(this, it, row.kind, Catalog.label(cfg, it), w, h, labels, accent);
+            Tile t = new Tile(this, it, row.kind, Catalog.label(cfg, it), w, h, labels, accent,
+                    console ? Console.pill(index) : 0);
             t.setOnClickListener(v -> open((Tile) v));
             t.setOnFocusChangeListener((v, has) -> {
                 if (has) {
@@ -1038,6 +1081,7 @@ public final class Home extends Activity {
                     lastFocusedKind = tile.kind;
                     lastIds.put(tile.kind, tile.item.id);
                     focusBackground(tile.item);
+                    focusSound();
                 }
             });
             t.setOnLongClickListener(v -> {
@@ -1187,6 +1231,7 @@ public final class Home extends Activity {
     }
 
     private int[] cardSize() {
+        if (console) return new int[] {dp(174), dp(48)};
         switch (cfg.get(Config.TILES)) {
             case "small":
                 return new int[] {dp(144), dp(81)};
@@ -1280,7 +1325,8 @@ public final class Home extends Activity {
             clock.append(half);
         }
         Locale locale = Locale.getDefault();
-        date.setText(DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), now));
+        CharSequence day = DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), now);
+        date.setText(console ? day.toString().toUpperCase(locale) : day);
         if (meter.getVisibility() == View.VISIBLE) {
             meter.update((android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE));
         }
@@ -1414,6 +1460,7 @@ public final class Home extends Activity {
     }
 
     private void open(Tile t) {
+        play(chirp);
         if (Catalog.isApp(t.kind)) {
             launch(appIntent(t.item), t.item.id);
             return;
@@ -1561,6 +1608,55 @@ public final class Home extends Activity {
         for (int i = 0; i < strip.getChildCount(); i++) ids.add(((Tile) strip.getChildAt(i)).item.id);
         Catalog.saveOrder(cfg, t.kind, ids);
         applied = cfg.version();
+    }
+
+    private int topPad() {
+        if (console) return dp(Console.TOP + 10);
+        return heroShown() ? dp(26) : dp(40);
+    }
+
+    private void loadSounds() {
+        sounds = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
+        blip = sound("blip", R.raw.blip);
+        chirp = sound("chirp", R.raw.chirp);
+    }
+
+    private int sound(String name, int fallback) {
+        File f = Console.sound(this, name);
+        return f != null ? sounds.load(f.getPath(), 1) : sounds.load(this, fallback, 1);
+    }
+
+    private void focusSound() {
+        if (!resumed) return;
+        alternate = !alternate;
+        play(alternate ? chirp : blip);
+    }
+
+    private void play(int sound) {
+        if (sounds == null || sound == 0 || !"on".equals(cfg.get(Config.SOUNDS))) return;
+        float volume = sound == chirp ? 0.25f : 0.5f;
+        sounds.play(sound, volume, volume, 1, 0, 1f);
+    }
+
+    private void showStars() {
+        if (stars == null) return;
+        boolean on = "on".equals(cfg.get(Config.STARS));
+        stars.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on && resumed) stars.start();
+        else stars.stop();
+    }
+
+    private void startAmbient() {
+        if (!console || !resumed || ambient != null || !"on".equals(cfg.get(Config.AMBIENT))) return;
+        ambient = Console.loop(Console.sound(this, "ambient"), 0.2f);
+    }
+
+    private void stopAmbient() {
+        if (ambient == null) return;
+        ambient.release();
+        ambient = null;
     }
 
     private int dp(float v) {

@@ -145,7 +145,19 @@ final class Config {
     /** The Art button next to Options: paintings from art/ in the media folder, see ArtView. */
     static final Choice ART = new Choice("art", "Art mode", "off",
             new String[] {"off", "on"}, new String[] {"Off", "On"});
-    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART};
+    static final Choice STYLE = new Choice("style", "Style", "classic",
+            new String[] {"classic", "console"}, new String[] {"Classic", "Console"});
+    static final Choice STARS = new Choice("stars", "Console star field", "on",
+            new String[] {"on", "off"}, new String[] {"On", "Off"});
+    static final Choice SOUNDS = new Choice("sounds", "Console sounds", "on",
+            new String[] {"on", "off"}, new String[] {"On", "Off"});
+    static final Choice AMBIENT = new Choice("ambient", "Console background sound", "on",
+            new String[] {"on", "off"}, new String[] {"On", "Off"});
+    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART, STYLE, STARS, SOUNDS, AMBIENT};
+
+    boolean console() {
+        return "console".equals(get(STYLE));
+    }
 
     /** Folder of wallpapers, next to home.conf, that Background › Image file rotates through. */
     static final String WALLPAPERS = "wallpapers";

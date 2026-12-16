@@ -52,11 +52,15 @@ final class Ui {
 
     /** Accent fill when focused, a faint fill otherwise. */
     static void focusStyle(TextView v, int accent, int idle, float radius) {
+        focusStyle(v, accent, idle, radius, CHIP_TEXT);
+    }
+
+    static void focusStyle(TextView v, int accent, int idle, float radius, int idleText) {
         StateListDrawable bg = new StateListDrawable();
         bg.addState(new int[] {android.R.attr.state_focused}, round(accent, radius));
         bg.addState(new int[0], round(idle, radius));
         v.setBackground(bg);
-        v.setTextColor(focused(ink(accent), CHIP_TEXT));
+        v.setTextColor(focused(ink(accent), idleText));
     }
 
     /**

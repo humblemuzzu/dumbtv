@@ -36,28 +36,37 @@ final class Tile extends View {
     private final int accent;
     private boolean moving;
     private final AfterglowTile afterglow;
+    private final Path shape = new Path();
+    private final int pill;
 
     Tile(Context c, Item item, String kind, CharSequence title, int cardW, int cardH,
             String labels, int accent) {
+        this(c, item, kind, title, cardW, cardH, labels, accent, 0);
+    }
+
+    Tile(Context c, Item item, String kind, CharSequence title, int cardW, int cardH,
+            String labels, int accent, int pill) {
         super(c);
         this.item = item;
         this.kind = kind;
-        this.title = title;
+        this.title = pill != 0 ? title.toString().toUpperCase(java.util.Locale.getDefault()) : title;
         this.cardW = cardW;
         this.cardH = cardH;
+        this.pill = pill;
+        boolean console = pill != 0;
         boolean app = Catalog.isApp(kind);
-        afterglow = app && "afterglow".equals(Config.get(c).get(Config.TILE_STYLE))
+        afterglow = app && !console && "afterglow".equals(Config.get(c).get(Config.TILE_STYLE))
                 ? new AfterglowTile(c, item.id, title, accent) : null;
-        labelH = app && afterglow == null ? Ui.dp(c, 26) : 0;
+        labelH = app && !console && afterglow == null ? Ui.dp(c, 26) : 0;
         labelAlways = "always".equals(labels);
         labelOnFocus = "focus".equals(labels);
-        radius = Ui.dp(c, 10);
+        radius = console ? cardH / 2f : Ui.dp(c, 10);
         stroke = Ui.dp(c, afterglow == null ? 2.5f : 1f);
 
-        boolean clear = "clear".equals(Config.get(c).get(Config.TILE_FILL));
+        boolean clear = !console && "clear".equals(Config.get(c).get(Config.TILE_FILL));
         chip = !app && clear;
         this.accent = accent;
-        fill.setColor(clear ? Ui.CHIP_IDLE : app ? Ui.SURFACE : 0xFF17181B);
+        fill.setColor(console ? pill : clear ? Ui.CHIP_IDLE : app ? Ui.SURFACE : 0xFF17181B);
         ring.setStyle(Paint.Style.STROKE);
         ring.setStrokeWidth(stroke);
         ring.setColor(accent);
@@ -70,6 +79,13 @@ final class Tile extends View {
         under.setTypeface(Ui.MEDIUM);
         under.setTextAlign(Paint.Align.CENTER);
         under.setTextSize(Ui.dp(c, 13));
+        if (console) {
+            inner.setColor(0xFF000000);
+            inner.setTypeface(Console.FACE);
+            inner.setTextScaleX(Console.NARROW);
+            inner.setTextAlign(Paint.Align.RIGHT);
+            inner.setTextSize(Ui.dp(c, 16));
+        }
 
         setFocusable(true);
         setClickable(true);
@@ -92,6 +108,7 @@ final class Tile extends View {
         card.set(0, 0, cardW, cardH);
         clip.reset();
         clip.addRoundRect(card, radius, radius, Path.Direction.CW);
+        shape.reset();
         if (afterglow != null) afterglow.resize(cardW, cardH);
         setPivotX(cardW / 2f);
         setPivotY(cardH / 2f);
@@ -101,7 +118,7 @@ final class Tile extends View {
     protected void onFocusChanged(boolean focused, int direction, Rect previous) {
         super.onFocusChanged(focused, direction, previous);
         animate().cancel();
-        if (focused) {
+        if (focused && pill == 0) {
             animate().scaleX(FOCUS_SCALE).scaleY(FOCUS_SCALE).setDuration(110).start();
         } else {
             setScaleX(1f);
@@ -112,6 +129,10 @@ final class Tile extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (pill != 0) {
+            drawPill(canvas);
+            return;
+        }
         Drawable banner = item.banner, icon = item.icon;
         if (chip) {
             boolean on = isFocused() && !moving;
@@ -153,6 +174,30 @@ final class Tile extends View {
         if (labelH > 0 && label) {
             drawLine(canvas, under, cardW / 2f, cardH + labelH - Ui.dp(getContext(), 6));
         }
+    }
+
+    private void drawPill(Canvas canvas) {
+        if (shape.isEmpty()) Console.endRounded(shape, cardW, cardH, cardH * 0.5f);
+        fill.setColor(moving ? 0xFF6B6B6B : isFocused() ? 0xFFF4F4F6 : pill);
+        canvas.drawPath(shape, fill);
+        Context c = getContext();
+        Drawable icon = item.icon;
+        float edge = Ui.dp(c, 8);
+        if (icon != null) {
+            int size = Math.round(cardH * 0.55f);
+            int left = Math.round(edge), top = (cardH - size) / 2;
+            icon.setBounds(left, top, left + size, top + size);
+            icon.draw(canvas);
+        }
+        if (item.state == TvInputManager.INPUT_STATE_CONNECTED) {
+            float r = Ui.dp(c, 3.5f);
+            canvas.drawCircle(cardW - r * 3, r * 3, r, dot);
+        }
+        float right = cardW - Ui.dp(c, 16);
+        float iconRight = icon == null ? edge : edge + cardH * 0.55f + Ui.dp(c, 6);
+        CharSequence s = TextUtils.ellipsize(title, inner, right - iconRight, TextUtils.TruncateAt.END);
+        canvas.drawText(s, 0, s.length(), right, cardH - Ui.dp(c, 6), inner);
+        if (moving) drawArrows(canvas);
     }
 
     private void drawLine(Canvas canvas, TextPaint paint, float x, float baseline) {
