@@ -90,6 +90,12 @@ Below them: Next wallpaper, which apps and inputs appear on the home screen, a
 reset for order, names, picked icons and hidden tiles, and **Open Amazon's home screen**. Apps
 without a TV banner, like the Appstore, start hidden; tick them to add them.
 
+At the bottom, a read-only **Build information** box shows the installed APK's
+version, Git branch and commit, clean/dirty working-tree state, UTC build date
+and minimum SDK. These values are captured by `build.sh`, not read from the TV.
+Dirty includes tracked changes and untracked files, but not ignored files.
+Builds without Git metadata show unknown; detached checkouts show detached HEAD.
+
 **All apps** is optional. Turn on Options › All apps section to keep the current
 Apps section as **Pinned apps** and add **All apps** below it, in either rows or
 grid layout. The full list includes unpinned apps and apps without TV banners;
