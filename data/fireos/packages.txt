@@ -30,7 +30,7 @@ com.amazon.perfc
 com.amazon.perfcollection
 com.amazon.dp.logger
 com.amazon.logan
-com.amazon.neo.minerva.logcat
+com.amazon.neo.minerva.logcat          # parses metric entries from logcat for Minerva
 com.amazon.ceviche                     # analytics pipeline, uploads to unagi-*.amazon.com
 com.amazon.connectivitydiag
 com.amazon.tigris
@@ -39,7 +39,7 @@ com.amazon.tv.developer.dataservice
 # --- experiments and remote config ---
 com.amazon.ale
 com.amazon.katoch
-com.amazon.device_remote_config_sync_service
+com.amazon.device_remote_config_sync_service  # syncs Arcus configuration and Weblab experiment assignments
 
 # --- update nags (the updater itself is protected, see protected.txt) ---
 com.amazon.tv.forcedotaupdater.v2
