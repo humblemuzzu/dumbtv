@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.drawable.StateListDrawable;
 import android.media.tv.TvInputManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -93,7 +94,7 @@ public final class Options extends Activity {
         list.addView(about);
 
         TextView build = Ui.text(this, 14, Ui.MUTED, Ui.MEDIUM);
-        build.setText(BuildInfo.TEXT);
+        build.setText(BuildInfo.TEXT + "\n" + getString(R.string.build_device, Build.MANUFACTURER, Build.MODEL));
         build.setLineSpacing(0, 1.4f);
         build.setPadding(dp(16), dp(16), dp(16), dp(16));
         build.setFocusable(true);

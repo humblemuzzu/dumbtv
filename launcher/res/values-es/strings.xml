@@ -5,6 +5,7 @@
 
     <!-- Pantalla de inicio -->
     <string name="options">Opciones</string>
+    <string name="build_device">Dispositivo: %1$s %2$s</string>
     <string name="art">Arte</string>
     <string name="settings">Ajustes</string>
     <string name="row_apps">Apps</string>
