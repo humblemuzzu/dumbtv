@@ -5,6 +5,7 @@
 
     <!-- Home screen -->
     <string name="options">Optionen</string>
+    <string name="build_device">Gerät: %1$s %2$s</string>
     <string name="art">Kunst</string>
     <string name="settings">Einstellungen</string>
     <string name="row_apps">Apps</string>
