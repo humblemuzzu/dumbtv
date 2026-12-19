@@ -3,18 +3,24 @@ package tv.dumbtv.home;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.Region;
+import android.graphics.Shader;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextPaint;
 import android.text.TextUtils;
+import android.text.format.DateFormat;
 import android.view.Display;
 import android.view.KeyEvent;
 import android.view.SurfaceHolder;
@@ -31,13 +37,16 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Art mode, as on a picture-frame TV: one painting filling the screen, a new one every few
  * minutes (three as the screensaver, five from the Art button) or on left/right through a fade
  * to black, and its title for a few seconds after each change. Paintings and art.txt (file,
- * title, artist, date; tab separated) live in the media folder's art/.
+ * title, artist, date; tab separated) live in the media folder's art/. With Options › Art mode
+ * clock on, the time (and the date) sits in the top left corner, away from the caption.
  * Shared by the screensaver ({@link ArtDream}) and the Art button ({@link ArtScreen}).
  *
  * Fire OS draws apps at 1920x1080 and scales them up to a 4K panel. The painting goes to a
@@ -62,6 +71,24 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
     private float cover = 1f, caption;
     private int index = -1, pending = 1;
     private ValueAnimator fade, captionFade;
+
+    /** Options › Art mode clock: shown at all, and with the date under the time. */
+    private final boolean clock, withDate, hours24;
+    private final TextPaint time = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint half = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint day = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shade = new Paint();
+    private float shadeR;
+    private String clockTime = "", clockHalf = "", clockDay = "";
+    private boolean ticking;
+
+    /** The system's own minute tick: no timer of its own, and nothing but the clock redrawn. */
+    private final BroadcastReceiver minute = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            clockText();
+        }
+    };
 
     private final Runnable next = new Runnable() {
         @Override
@@ -117,6 +144,22 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         byline.setTextSize(Ui.dp(c, 13));
         byline.setTextAlign(Paint.Align.RIGHT);
         byline.setShadowLayer(Ui.dp(c, 6), 0, Ui.dp(c, 1), 0xB3000000);
+        Config cfg = Config.get(c);
+        cfg.refresh();
+        String shows = cfg.get(Config.ART_CLOCK);
+        clock = !"off".equals(shows);
+        withDate = "date".equals(shows);
+        hours24 = Config.hours24(cfg.get(Config.CLOCK), DateFormat.is24HourFormat(c));
+        time.setTypeface(Ui.LIGHT);
+        time.setColor(0xFFFFFFFF);
+        time.setTextSize(Ui.dp(c, 36));
+        time.setShadowLayer(Ui.dp(c, 8), 0, Ui.dp(c, 1), 0xCC000000);
+        half.set(time);
+        half.setTextSize(Ui.dp(c, 13));
+        day.set(time);
+        day.setTypeface(Ui.MEDIUM);
+        day.setTextSize(Ui.dp(c, 14));
+        day.setAlpha(230);
         read();
     }
 
@@ -196,8 +239,51 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
         ui.removeCallbacks(next);
     }
 
+    /** The clock ticks only while the window shows: a paused Art button costs nothing. */
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        tick(clock && visibility == VISIBLE);
+    }
+
+    private void tick(boolean on) {
+        if (on == ticking) return;
+        ticking = on;
+        if (!on) {
+            getContext().unregisterReceiver(minute);
+            return;
+        }
+        IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
+        f.addAction(Intent.ACTION_TIME_CHANGED);
+        f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        getContext().registerReceiver(minute, f);
+        clockText();
+    }
+
+    /** Formats the time once a minute, so a fade's sixty frames a second only draw it. */
+    private void clockText() {
+        Date now = new Date();
+        clockTime = DateFormat.format(hours24 ? "HH:mm" : "h:mm", now).toString();
+        clockHalf = hours24 ? "" : " " + DateFormat.format("a", now);
+        clockDay = withDate ? DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(),
+                "EEEEdMMMM"), now).toString() : "";
+        Context c = getContext();
+        float x = Ui.dp(c, 48), top = Ui.dp(c, 40);
+        float w = Math.max(time.measureText(clockTime) + half.measureText(clockHalf),
+                day.measureText(clockDay));
+        float bottom = top - time.ascent() + (withDate ? Ui.dp(c, 26) : 0);
+        // a soft shade from the corner, like a vignette: darkest behind the text, gone well
+        // before the middle of the picture
+        shadeR = 1.8f * (float) Math.hypot(x + w, bottom);
+        shade.setShader(new RadialGradient(0, 0, shadeR,
+                new int[] {0x80000000, 0x66000000, 0x40000000, 0x14000000, 0x00000000},
+                new float[] {0f, 0.3f, 0.5f, 0.75f, 1f}, Shader.TileMode.CLAMP));
+        invalidate();
+    }
+
     @Override
     protected void onDetachedFromWindow() {
+        tick(false);
         ui.removeCallbacksAndMessages(null);
         if (fade != null) fade.cancel();
         if (captionFade != null) captionFade.cancel();
@@ -299,12 +385,15 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
             title.setTextAlign(Paint.Align.CENTER);
             canvas.drawText("Put paintings and art.txt in " + dir, getWidth() / 2f, getHeight() / 2f, title);
             title.setTextAlign(Paint.Align.RIGHT);
+            drawClock(canvas);
             return;
         }
         if (cover > 0) {
             black.setAlpha(Math.round(255 * cover));
             canvas.drawRect(0, 0, getWidth(), getHeight(), black);
         }
+        // above the fade, so the time stays put while the paintings change
+        drawClock(canvas);
         if (caption > 0 && index >= 0 && works.get(index).length > 1) {
             String[] w = works.get(index);
             title.setAlpha(Math.round(255 * caption));
@@ -318,5 +407,15 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
             CharSequence who = TextUtils.ellipsize(by, byline, room, TextUtils.TruncateAt.END);
             canvas.drawText(who, 0, who.length(), x, y + Ui.dp(getContext(), 22), byline);
         }
+    }
+
+    private void drawClock(Canvas canvas) {
+        if (!ticking || clockTime.isEmpty()) return;
+        Context c = getContext();
+        float x = Ui.dp(c, 48), base = Ui.dp(c, 40) - time.ascent();
+        canvas.drawCircle(0, 0, shadeR, shade);
+        canvas.drawText(clockTime, x, base, time);
+        if (!clockHalf.isEmpty()) canvas.drawText(clockHalf, x + time.measureText(clockTime), base, half);
+        if (withDate) canvas.drawText(clockDay, x, base + Ui.dp(c, 26), day);
     }
 }

@@ -162,4 +162,8 @@
     <string name="choice_art">Art mode</string>
     <string name="choice_art_off">Off</string>
     <string name="choice_art_on">On</string>
+    <string name="choice_art_clock">Art mode clock</string>
+    <string name="choice_art_clock_off">Off</string>
+    <string name="choice_art_clock_on">Time</string>
+    <string name="choice_art_clock_date">Time and date</string>
 </resources>

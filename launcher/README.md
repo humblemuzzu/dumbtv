@@ -83,6 +83,7 @@ you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings 
 | Library banner | shown (default), hidden. It only appears once a library folder holds titles (see below) |
 | Icon pack | off, or an installed icon pack; reads "None installed" until one is ([Icon packs](#icon-packs)) |
 | Art mode | off (default), on: an Art button next to Options opens [Art mode](#art-mode) |
+| Art mode clock | off (default), time, time and date: the time over the paintings, from the Art button and as the screensaver. It follows Clock |
 
 Icons are loaded at the highest density the app ships, so they stay sharp at tile size.
 
@@ -268,6 +269,8 @@ rotate=off
 lock=off
 # off on (the Art button)
 art=off
+# off on date (the time, or the time and date, over Art mode; follows clock)
+art_clock=off
 # off, or an installed icon pack's package
 icon_pack=off
 icon.com.stremio.one=com.example.iconpack/stremio
@@ -354,6 +357,12 @@ comes every five minutes (three as the screensaver) through a fade to black, ◀
 through them, and any other key goes back. The title shows for six seconds after each
 change. Nothing is downloaded and no permission is added: the pictures are pushed from a
 computer.
+
+With Options › Art mode clock on (`art_clock=on`, or `date` for the date as well), the
+time sits in the top left corner, away from the caption, over a soft vignette that keeps
+it readable on a light picture. It follows Options › Clock (system, 24-hour or 12-hour),
+stays put while the paintings fade, and changes on the system's minute tick, so nothing
+else is redrawn or woken.
 
 The pictures go in `art/` in the media folder, with an optional `art.txt` beside them,
 one line per picture, tab separated:
@@ -543,7 +552,7 @@ Delete both to stop.
 | `src/.../Recent.java` | when each app was last opened, for App order › Recently used |
 | `src/.../Hero.java` | the library banner: cross-fade, slow zoom, ◀ ▶ and OK |
 | `src/.../Library.java` | reads `library/library.conf` and opens a title in its app |
-| `src/.../ArtView.java` | Art mode: `art/` and `art.txt`, the 4K SurfaceView, the fade and the caption |
+| `src/.../ArtView.java` | Art mode: `art/` and `art.txt`, the 4K SurfaceView, the fade, the caption and the clock |
 | `src/.../ArtScreen.java` | Art mode from the Art button |
 | `src/.../ArtDream.java` | Art mode as the screensaver |
 | `src/.../BootReceiver.java` | restarts the Keeper after a boot or an update |

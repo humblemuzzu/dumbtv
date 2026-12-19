@@ -160,4 +160,8 @@
     <string name="choice_art">Modalità Arte</string>
     <string name="choice_art_off">Spenta</string>
     <string name="choice_art_on">Accesa</string>
+    <string name="choice_art_clock">Orologio in modalità Arte</string>
+    <string name="choice_art_clock_off">Spento</string>
+    <string name="choice_art_clock_on">Ora</string>
+    <string name="choice_art_clock_date">Ora e data</string>
 </resources>

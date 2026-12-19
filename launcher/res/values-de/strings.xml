@@ -160,4 +160,8 @@
     <string name="choice_art">Kunstmodus</string>
     <string name="choice_art_off">Aus</string>
     <string name="choice_art_on">An</string>
+    <string name="choice_art_clock">Uhr im Kunstmodus</string>
+    <string name="choice_art_clock_off">Aus</string>
+    <string name="choice_art_clock_on">Uhrzeit</string>
+    <string name="choice_art_clock_date">Uhrzeit und Datum</string>
 </resources>

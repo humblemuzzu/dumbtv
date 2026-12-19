@@ -158,4 +158,8 @@
     <string name="choice_art">Modo Arte</string>
     <string name="choice_art_off">Desativado</string>
     <string name="choice_art_on">Ativado</string>
+    <string name="choice_art_clock">Relógio no Modo Arte</string>
+    <string name="choice_art_clock_off">Desativado</string>
+    <string name="choice_art_clock_on">Hora</string>
+    <string name="choice_art_clock_date">Hora e data</string>
 </resources>

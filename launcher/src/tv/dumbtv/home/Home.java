@@ -1289,8 +1289,7 @@ public final class Home extends Activity {
     }
 
     private void tick() {
-        String mode = cfg.get(Config.CLOCK);
-        boolean h24 = "24h".equals(mode) || "auto".equals(mode) && DateFormat.is24HourFormat(this);
+        boolean h24 = Config.hours24(cfg.get(Config.CLOCK), DateFormat.is24HourFormat(this));
         Date now = new Date();
         if (h24) {
             clock.setText(DateFormat.format("HH:mm", now));

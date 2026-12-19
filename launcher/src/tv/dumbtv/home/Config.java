@@ -145,7 +145,18 @@ final class Config {
     /** The Art button next to Options: paintings from art/ in the media folder, see ArtView. */
     static final Choice ART = new Choice("art", "Art mode", "off",
             new String[] {"off", "on"}, new String[] {"Off", "On"});
-    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART};
+    /**
+     * The time over Art mode's paintings, from the Art button and as the screensaver: off, the
+     * time, or the time and the date. It follows {@link #CLOCK}.
+     */
+    static final Choice ART_CLOCK = new Choice("art_clock", "Art mode clock", "off",
+            new String[] {"off", "on", "date"}, new String[] {"Off", "Time", "Time and date"});
+    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART, ART_CLOCK};
+
+    /** Options › Clock: 24-hour, 12-hour, or whatever the TV's own setting is ({@code system24h}). */
+    static boolean hours24(String clock, boolean system24h) {
+        return "24h".equals(clock) || "auto".equals(clock) && system24h;
+    }
 
     /** Folder of wallpapers, next to home.conf, that Background › Image file rotates through. */
     static final String WALLPAPERS = "wallpapers";
