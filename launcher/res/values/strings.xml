@@ -162,4 +162,7 @@
     <string name="choice_art">Art mode</string>
     <string name="choice_art_off">Off</string>
     <string name="choice_art_on">On</string>
+    <string name="choice_art_every">Art mode: new picture every</string>
+    <string name="choice_art_every_auto">Automatic</string>
+    <string name="choice_art_every_minutes">%1$s min</string>
 </resources>

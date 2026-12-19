@@ -35,7 +35,8 @@ import java.util.List;
 
 /**
  * Art mode, as on a picture-frame TV: one painting filling the screen, a new one every few
- * minutes (three as the screensaver, five from the Art button) or on left/right through a fade
+ * minutes (three as the screensaver and five from the Art button, unless Options › Art mode: new
+ * picture every says otherwise) or on left/right through a fade
  * to black, and its title for a few seconds after each change. Paintings and art.txt (file,
  * title, artist, date; tab separated) live in the media folder's art/.
  * Shared by the screensaver ({@link ArtDream}) and the Art button ({@link ArtScreen}).

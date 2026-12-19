@@ -160,4 +160,7 @@
     <string name="choice_art">Kunstmodus</string>
     <string name="choice_art_off">Aus</string>
     <string name="choice_art_on">An</string>
+    <string name="choice_art_every">Kunstmodus: neues Bild alle</string>
+    <string name="choice_art_every_auto">Automatisch</string>
+    <string name="choice_art_every_minutes">%1$s Min.</string>
 </resources>

@@ -145,7 +145,25 @@ final class Config {
     /** The Art button next to Options: paintings from art/ in the media folder, see ArtView. */
     static final Choice ART = new Choice("art", "Art mode", "off",
             new String[] {"off", "on"}, new String[] {"Off", "On"});
-    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART};
+    /**
+     * How long each of Art mode's pictures stays, in minutes. Automatic keeps three minutes as
+     * the screensaver and five from the Art button.
+     */
+    static final Choice ART_EVERY = new Choice("art_every", "Art mode: new picture every", "auto",
+            new String[] {"auto", "1", "2", "3", "5", "10", "15", "30"},
+            new String[] {"Automatic", "1 minute", "2 minutes", "3 minutes", "5 minutes", "10 minutes",
+                "15 minutes", "30 minutes"});
+    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART, ART_EVERY};
+
+    /** {@link #ART_EVERY} in ms: its minutes, or {@code automaticMs} for Automatic. */
+    static long artEvery(String value, long automaticMs) {
+        try {
+            int minutes = Integer.parseInt(value);
+            return minutes > 0 ? minutes * 60_000L : automaticMs;
+        } catch (NumberFormatException e) {
+            return automaticMs;
+        }
+    }
 
     /** Folder of wallpapers, next to home.conf, that Background › Image file rotates through. */
     static final String WALLPAPERS = "wallpapers";

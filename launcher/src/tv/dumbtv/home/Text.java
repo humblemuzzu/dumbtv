@@ -22,6 +22,9 @@ final class Text {
         if (Config.IDLE_INPUT.equals(choice.key) && value.matches("[0-9]+")) {
             return String.format(find(c, "choice_idle_input_minutes", "%1$s min"), value);
         }
+        if (Config.ART_EVERY.key.equals(choice.key) && value.matches("[0-9]+")) {
+            return String.format(find(c, "choice_art_every_minutes", "%1$s min"), value);
+        }
         return find(c, "choice_" + choice.key + "_" + value.replace('-', '_'), choice.name(value));
     }
 

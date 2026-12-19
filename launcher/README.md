@@ -83,6 +83,7 @@ you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings 
 | Library banner | shown (default), hidden. It only appears once a library folder holds titles (see below) |
 | Icon pack | off, or an installed icon pack; reads "None installed" until one is ([Icon packs](#icon-packs)) |
 | Art mode | off (default), on: an Art button next to Options opens [Art mode](#art-mode) |
+| Art mode: new picture every | automatic (default: three minutes as the screensaver, five from the Art button), 1, 2, 3, 5, 10, 15 or 30 minutes |
 
 Icons are loaded at the highest density the app ships, so they stay sharp at tile size.
 
@@ -268,6 +269,8 @@ rotate=off
 lock=off
 # off on (the Art button)
 art=off
+# auto 1 2 3 5 10 15 30 (minutes per picture in Art mode; auto = 3 as the screensaver, 5 from the Art button)
+art_every=auto
 # off, or an installed icon pack's package
 icon_pack=off
 icon.com.stremio.one=com.example.iconpack/stremio
@@ -351,7 +354,8 @@ returns to the home screen so the banner reloads. Pictures must sit beside
 Paintings on the whole screen, as on a picture-frame TV. With Options › Art mode on, an
 Art button sits next to Options; it can also be the TV's screensaver. A new painting
 comes every five minutes (three as the screensaver) through a fade to black, ◀ ▶ step
-through them, and any other key goes back. The title shows for six seconds after each
+through them, and any other key goes back. Options › Art mode: new picture every
+(`art_every`) sets one interval for both, from 1 to 30 minutes. The title shows for six seconds after each
 change. Nothing is downloaded and no permission is added: the pictures are pushed from a
 computer.
 

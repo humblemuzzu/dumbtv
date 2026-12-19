@@ -15,7 +15,9 @@ public final class ArtScreen extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         ArtView.translucent(getWindow());
-        art = new ArtView(this, 5 * 60_000L);
+        Config cfg = Config.get(this);
+        cfg.refresh();
+        art = new ArtView(this, Config.artEvery(cfg.get(Config.ART_EVERY), 5 * 60_000L));
         setContentView(art);
     }
 

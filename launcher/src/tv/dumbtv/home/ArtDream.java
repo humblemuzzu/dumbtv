@@ -9,7 +9,10 @@ import android.view.KeyEvent;
  * (launcher/README.md, Art mode). Left/right change the painting; any other key wakes the TV.
  */
 public final class ArtDream extends DreamService {
-    /** A screensaver turns over a little faster than the Art button's five minutes. */
+    /**
+     * A screensaver turns over a little faster than the Art button's five minutes, unless
+     * Options › Art mode: new picture every says otherwise.
+     */
     private static final long EVERY = 3 * 60_000L;
     private ArtView art;
 
@@ -19,7 +22,9 @@ public final class ArtDream extends DreamService {
         setInteractive(true);
         setFullscreen(true);
         ArtView.translucent(getWindow());
-        art = new ArtView(this, EVERY);
+        Config cfg = Config.get(this);
+        cfg.refresh();
+        art = new ArtView(this, Config.artEvery(cfg.get(Config.ART_EVERY), EVERY));
         setContentView(art);
     }
 

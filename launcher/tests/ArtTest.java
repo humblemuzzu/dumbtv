@@ -34,6 +34,15 @@ public final class ArtTest {
                 && !ArtView.passesThrough(android.view.KeyEvent.KEYCODE_DPAD_RIGHT), "volume keys reach the system");
         check("off".equals(Config.ART.fallback), "Art mode is off until turned on");
         check(Arrays.asList(Config.CHOICES).contains(Config.ART), "Art mode shows in Options");
+
+        check("auto".equals(Config.ART_EVERY.fallback), "the picture interval is automatic until changed");
+        check(Arrays.asList(Config.CHOICES).contains(Config.ART_EVERY), "the picture interval shows in Options");
+        check(Config.artEvery("auto", 180_000L) == 180_000L && Config.artEvery("auto", 300_000L) == 300_000L,
+                "Automatic keeps three minutes as the screensaver and five from the Art button");
+        check(Config.artEvery("1", 180_000L) == 60_000L && Config.artEvery("30", 300_000L) == 1_800_000L,
+                "minutes as chosen");
+        check(Config.artEvery("0", 180_000L) == 180_000L && Config.artEvery("soon", 300_000L) == 300_000L,
+                "nothing below a minute, and a bad value falls back");
         System.out.println("ArtTest passed");
     }
 }

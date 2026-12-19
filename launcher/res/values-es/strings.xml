@@ -159,4 +159,7 @@
     <string name="choice_art">Modo arte</string>
     <string name="choice_art_off">Desactivado</string>
     <string name="choice_art_on">Activado</string>
+    <string name="choice_art_every">Modo arte: nueva imagen cada</string>
+    <string name="choice_art_every_auto">Automático</string>
+    <string name="choice_art_every_minutes">%1$s min</string>
 </resources>

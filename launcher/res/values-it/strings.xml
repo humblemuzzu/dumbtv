@@ -160,4 +160,7 @@
     <string name="choice_art">Modalità Arte</string>
     <string name="choice_art_off">Spenta</string>
     <string name="choice_art_on">Accesa</string>
+    <string name="choice_art_every">Modalità Arte: nuova immagine ogni</string>
+    <string name="choice_art_every_auto">Automatico</string>
+    <string name="choice_art_every_minutes">%1$s min</string>
 </resources>
