@@ -1429,7 +1429,19 @@ public final class Home extends Activity {
         if (APPSTORE.equals(it.id)) {
             Intent store = new Intent(Intent.ACTION_MAIN)
                     .setClassName(APPSTORE, APPSTORE + ".ade.ADEHomeActivity");
-            if (store.resolveActivity(getPackageManager()) != null) return store;
+            // Intent.resolveActivity returns an explicit component unchecked; ask the package
+            // manager, since some Appstore builds (8.5111 on an AFTKRT) have no ADEHomeActivity.
+            if (getPackageManager().resolveActivity(store, 0) != null) return store;
+            // Newer Appstore builds have no store screen of their own: every entry forwards to
+            // Amazon's home with NAVIGATE_TO_GAMES, which that home fails to route ("Unable to
+            // convert jarvis node: apps", seen on RS8186). Its Apps row is opened by node key
+            // instead, as FireSettings opens its settings row, with Guard paused (#274).
+            Intent apps = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .setPackage(Guard.AMAZON).putExtra("navigate_node", "l_apps");
+            if (getPackageManager().resolveActivity(apps, 0) != null) {
+                Guard.pause();
+                return apps;
+            }
         }
         return new Intent(it.intent);
     }
