@@ -61,6 +61,9 @@ import java.util.Locale;
 public final class Guard extends AccessibilityService {
     static final String AMAZON = "com.amazon.tv.launcher";
     private static final String AMAZON_HOME = "com.amazon.tv.launcher.ui.HomeActivity_vNext";
+    private static final String AMAZON_MENU = "com.amazon.tv.launcher.util.MenuNavigationHelperActivity";
+    private static final String AMAZON_SETTINGS = "com.amazon.tv.settings.v2";
+    private static final String AMAZON_AMBIENT = "com.amazon.tv.ftvambient";
     private static final long COVER_MAX_MS = 1500;
     private static final long LAUNCH_FALLBACK_MS = 150;
     private static final long SHOWN_DELAY_MS = Build.VERSION.SDK_INT >= 34 ? 300 : 0;
@@ -71,7 +74,8 @@ public final class Guard extends AccessibilityService {
     private static volatile boolean paused;
     private static Guard running;
     /**
-     * elapsedRealtime of the last screen-on, 0 once {@link Home} has acted on it. Home reads it to
+     * elapsedRealtime of the last screen-on, 0 once {@link Home} has acted on it. Set here, and by
+     * {@link Keeper} on Fire OS 6, where this service cannot run. Home reads it to
      * go on to the {@code wake_input} from home.conf; the resume and the broadcast arrive in either
      * order, so both sides check.
      */
@@ -87,6 +91,8 @@ public final class Guard extends AccessibilityService {
     private final Runnable retry = this::retryHome;
     private final Runnable unseenWake = this::unseenWake;
     private final String[] trace = new String[TRACE_SIZE];
+    private final SimpleDateFormat traceDate = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US);
+    private final Date traceNow = new Date();
     private int traceNext;
     private View cover;
     private ViewTreeObserver.OnPreDrawListener pendingDraw;
@@ -98,6 +104,7 @@ public final class Guard extends AccessibilityService {
         public void onReceive(Context c, Intent i) {
             wokeAt = SystemClock.elapsedRealtime();
             handler.removeCallbacks(unseenWake);
+            Home.stayHome = false;
             log("screen on");
             if (Home.inFront) Home.woke();
             else if (!paused && onAmazonHome) launchWhenCovered();
@@ -135,6 +142,11 @@ public final class Guard extends AccessibilityService {
             running.handler.removeCallbacks(running.unseenWake);
             running.uncover();
         }
+    }
+
+    static boolean powerMenu() {
+        Guard g = running;
+        return g != null && g.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
     }
 
     private static PendingIntent launch(Context c) {
@@ -203,12 +215,19 @@ public final class Guard extends AccessibilityService {
                     Home.class.getName(), Home.inFront)) return;
             cancelRetry();
             onAmazonHome = false;
-            paused = false;
+            if (!AMAZON_SETTINGS.contentEquals(pkg) && !AMAZON_AMBIENT.contentEquals(pkg)) paused = false;
             lastSawHome = own && Home.class.getName().contentEquals(cls);
             if (!own) arrived(this);
             return;
         }
         lastSawHome = false;
+        // Ambient Experience opens its picker through MenuNavigationHelperActivity (#262).
+        if (cls != null && AMAZON_MENU.contentEquals(cls)) {
+            paused = true;
+            onAmazonHome = false;
+            cancelRetry();
+            return;
+        }
         onAmazonHome = cls != null && AMAZON_HOME.contentEquals(cls);
         if (paused || !onAmazonHome) {
             cancelRetry();
@@ -310,9 +329,9 @@ public final class Guard extends AccessibilityService {
         String msg = "guard: " + what + " (amazonHome=" + onAmazonHome + " paused=" + paused
                 + " homeInFront=" + Home.inFront + " lastSawHome=" + lastSawHome + ")";
         Log.i("dumbtv", msg);
-        String stamp = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(new Date());
         synchronized (trace) {
-            trace[traceNext++ % TRACE_SIZE] = stamp + " " + msg;
+            traceNow.setTime(System.currentTimeMillis());
+            trace[traceNext++ % TRACE_SIZE] = traceDate.format(traceNow) + " " + msg;
         }
     }
 

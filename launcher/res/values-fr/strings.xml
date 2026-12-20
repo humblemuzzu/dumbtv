@@ -5,6 +5,7 @@
 
     <!-- Home screen -->
     <string name="options">Options</string>
+    <string name="build_device">Appareil : %1$s %2$s</string>
     <string name="art">Art</string>
     <string name="settings">Paramètres</string>
     <string name="row_apps">Applications</string>
@@ -118,7 +119,13 @@
     <string name="choice_wake_input_home">Écran d\'accueil</string>
     <string name="choice_idle_input">Basculer vers l\'entrée de démarrage après</string>
     <string name="choice_idle_input_off">Désactivé</string>
+    <string name="choice_idle_input_instant">Immédiat</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
+    <string name="choice_keep_screen_on">Durée minimale avant la veille de l\'écran</string>
+    <string name="choice_keep_screen_on_default">Réglage du système</string>
+    <string name="choice_keep_screen_on_minutes">%1$d min</string>
+    <string name="choice_keep_screen_on_hours">%1$d h</string>
+    <string name="choice_keep_screen_on_always">Toujours</string>
     <string name="choice_background">Fond d\'écran</string>
     <string name="choice_background_black">Noir</string>
     <string name="choice_background_graphite">Graphite</string>
@@ -159,4 +166,15 @@
     <string name="choice_art">Mode Art</string>
     <string name="choice_art_off">Désactivé</string>
     <string name="choice_art_on">Activé</string>
+    <string name="choice_art_clock">Horloge du mode Art</string>
+    <string name="choice_art_clock_off">Désactivée</string>
+    <string name="choice_art_clock_on">Heure</string>
+    <string name="choice_art_clock_date">Heure et date</string>
+    <string name="choice_art_every">Mode Art : nouvelle image toutes les</string>
+    <string name="choice_art_every_auto">Automatique</string>
+    <string name="choice_art_every_minutes">%1$s min</string>
+    <string name="restart">Menu d\'arrêt</string>
+    <string name="choice_restart">Bouton Menu d\'arrêt</string>
+    <string name="choice_restart_off">Masqué</string>
+    <string name="choice_restart_on">Affiché</string>
 </resources>

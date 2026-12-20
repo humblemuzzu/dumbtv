@@ -5,6 +5,7 @@
 
     <!-- Home screen -->
     <string name="options">Optionen</string>
+    <string name="build_device">Gerät: %1$s %2$s</string>
     <string name="art">Kunst</string>
     <string name="settings">Einstellungen</string>
     <string name="row_apps">Apps</string>
@@ -119,7 +120,13 @@
     <string name="choice_wake_input_home">Startbildschirm</string>
     <string name="choice_idle_input">Zum Start-Eingang wechseln nach</string>
     <string name="choice_idle_input_off">Aus</string>
+    <string name="choice_idle_input_instant">Sofort</string>
     <string name="choice_idle_input_minutes">%1$s Min.</string>
+    <string name="choice_keep_screen_on">Mindestdauer bis zum Bildschirmruhezustand</string>
+    <string name="choice_keep_screen_on_default">Systemstandard</string>
+    <string name="choice_keep_screen_on_minutes">%1$d Min.</string>
+    <string name="choice_keep_screen_on_hours">%1$d h</string>
+    <string name="choice_keep_screen_on_always">Immer</string>
     <string name="choice_background">Hintergrund</string>
     <string name="choice_background_black">Schwarz</string>
     <string name="choice_background_graphite">Graphit</string>
@@ -160,4 +167,15 @@
     <string name="choice_art">Kunstmodus</string>
     <string name="choice_art_off">Aus</string>
     <string name="choice_art_on">An</string>
+    <string name="choice_art_clock">Uhr im Kunstmodus</string>
+    <string name="choice_art_clock_off">Aus</string>
+    <string name="choice_art_clock_on">Uhrzeit</string>
+    <string name="choice_art_clock_date">Uhrzeit und Datum</string>
+    <string name="choice_art_every">Kunstmodus: neues Bild alle</string>
+    <string name="choice_art_every_auto">Automatisch</string>
+    <string name="choice_art_every_minutes">%1$s Min.</string>
+    <string name="restart">Ein/Aus-Menü</string>
+    <string name="choice_restart">Ein/Aus-Menü-Taste</string>
+    <string name="choice_restart_off">Ausgeblendet</string>
+    <string name="choice_restart_on">Angezeigt</string>
 </resources>

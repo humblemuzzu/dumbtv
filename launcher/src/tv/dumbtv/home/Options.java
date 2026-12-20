@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.drawable.StateListDrawable;
 import android.media.tv.TvInputManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -15,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -54,7 +56,7 @@ public final class Options extends Activity {
         Config.Choice idle = inputs.isEmpty() ? null : Input.idleChoice(cfg);
 
         for (Config.Choice c : Config.CHOICES) {
-            list.addView(choice(c));
+            list.addView(c == Config.KEEP_SCREEN_ON ? slider(c) : choice(c));
             if (c == Config.SWITCH && startup != null) {
                 list.addView(choice(startup));
                 if (idle != null) list.addView(choice(idle));
@@ -91,6 +93,19 @@ public final class Options extends Activity {
         about.setText(getString(R.string.about, cfg.dir + "/" + Config.FILE, Config.WALLPAPERS,
                 "/sdcard/Android/media/" + getPackageName() + "/", Library.FILE, Library.DIR));
         list.addView(about);
+
+        TextView build = Ui.text(this, 14, Ui.MUTED, Ui.MEDIUM);
+        build.setText(BuildInfo.TEXT + "\n" + getString(R.string.build_device, Build.MANUFACTURER, Build.MODEL));
+        build.setLineSpacing(0, 1.4f);
+        build.setPadding(dp(16), dp(16), dp(16), dp(16));
+        build.setFocusable(true);
+        LinearLayout.LayoutParams buildLayout = new LinearLayout.LayoutParams(dp(600), WRAP);
+        buildLayout.topMargin = dp(24);
+        build.setLayoutParams(buildLayout);
+        build.setBackground(Ui.round(0xFF18181C, dp(8)));
+        build.setOnFocusChangeListener((v, focused) -> build.setBackground(Ui.round(
+                focused ? (cfg.accent() & 0x00FFFFFF) | 0x33000000 : 0xFF18181C, dp(8))));
+        list.addView(build);
 
         setContentView(scroll);
         refresh();
@@ -163,6 +178,50 @@ public final class Options extends Activity {
                     Toast.LENGTH_LONG).show();
         }
         return true;
+    }
+
+    private View slider(Config.Choice c) {
+        LinearLayout row = row();
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setFocusable(false);
+        row.setClickable(false);
+        row.setAddStatesFromChildren(true);
+
+        String title = Text.title(this, c);
+        LinearLayout header = new LinearLayout(this);
+        header.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        header.addView(label(title), new LinearLayout.LayoutParams(0, WRAP, 1f));
+        TextView value = Ui.text(this, 16, Ui.TEXT, Ui.MEDIUM);
+        header.addView(value);
+        row.addView(header, new LinearLayout.LayoutParams(-1, WRAP));
+
+        SeekBar bar = new SeekBar(this);
+        bar.setFocusable(true);
+        bar.setMax(c.values.length - 1);
+        bar.setKeyProgressIncrement(1);
+        row.addView(bar, new LinearLayout.LayoutParams(-1, dp(48)));
+        Runnable show = () -> {
+            String saved = cfg.get(c);
+            int idx = Arrays.asList(c.values).indexOf(saved);
+            if (bar.getProgress() != idx) bar.setProgress(idx);
+            String text = Text.name(this, c, saved);
+            value.setText(text);
+            bar.setContentDescription(title + ": " + text);
+        };
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int progress, boolean fromUser) {
+                if (fromUser) {
+                    cfg.set(c.key, c.values[progress]);
+                    show.run();
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+        });
+        bar.setOnClickListener(v -> step(c, 1));
+        refreshers.add(show);
+        refreshers.add(() -> style(row));
+        return row;
     }
 
     private View action(String text, Runnable run) {

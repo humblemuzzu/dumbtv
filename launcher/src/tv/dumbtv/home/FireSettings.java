@@ -51,9 +51,18 @@ final class FireSettings {
 
     /** True where the chip should open {@link #sections} rather than the TV's settings page. */
     static boolean applies(PackageManager pm, Intent tvSettings) {
-        if (android.os.Build.VERSION.SDK_INT >= 26) return false;
         ComponentName target = tvSettings.resolveActivity(pm);
-        return target != null && MAIN_SETTINGS.equals(target.getClassName());
+        return target != null && MAIN_SETTINGS.equals(target.getClassName())
+                && SettingsPage.cutOff(android.os.Build.VERSION.SDK_INT,
+                        version(pm, target.getPackageName()));
+    }
+
+    private static int version(PackageManager pm, String pkg) {
+        try {
+            return pm.getPackageInfo(pkg, 0).versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
     }
 
     /** The sections this TV lets us open, then Amazon's settings row (labelled {@link #ALL}). */
@@ -75,6 +84,12 @@ final class FireSettings {
                 .addCategory(Intent.CATEGORY_HOME).setPackage(Guard.AMAZON)
                 .putExtra("navigate_node", "l_settings")));
         return out;
+    }
+
+    static Intent device(Context c) {
+        String[] s = SECTIONS[SECTIONS.length - 1];
+        Intent i = new Intent(s[0]).setClassName(s[1], s[2]).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return startable(c, c.getPackageManager(), i) ? i : null;
     }
 
     private static boolean startable(Context c, PackageManager pm, Intent i) {

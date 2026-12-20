@@ -4,6 +4,7 @@
 
     <!-- Home screen -->
     <string name="options">Opções</string>
+    <string name="build_device">Dispositivo: %1$s %2$s</string>
     <string name="art">Arte</string>
     <string name="settings">Configurações</string>
     <string name="row_apps">Apps</string>
@@ -117,7 +118,13 @@
     <string name="choice_wake_input_home">Tela inicial</string>
     <string name="choice_idle_input">Alternar para entrada inicial após</string>
     <string name="choice_idle_input_off">Desativado</string>
+    <string name="choice_idle_input_instant">Imediato</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
+    <string name="choice_keep_screen_on">Tempo mínimo com a tela ligada</string>
+    <string name="choice_keep_screen_on_default">Padrão do sistema</string>
+    <string name="choice_keep_screen_on_minutes">%1$d min</string>
+    <string name="choice_keep_screen_on_hours">%1$d h</string>
+    <string name="choice_keep_screen_on_always">Sempre</string>
     <string name="choice_background">Fundo</string>
     <string name="choice_background_black">Preto</string>
     <string name="choice_background_graphite">Grafite</string>
@@ -158,4 +165,15 @@
     <string name="choice_art">Modo Arte</string>
     <string name="choice_art_off">Desativado</string>
     <string name="choice_art_on">Ativado</string>
+    <string name="choice_art_clock">Relógio no Modo Arte</string>
+    <string name="choice_art_clock_off">Desativado</string>
+    <string name="choice_art_clock_on">Hora</string>
+    <string name="choice_art_clock_date">Hora e data</string>
+    <string name="choice_art_every">Modo Arte: nova imagem a cada</string>
+    <string name="choice_art_every_auto">Automático</string>
+    <string name="choice_art_every_minutes">%1$s min</string>
+    <string name="restart">Menu de energia</string>
+    <string name="choice_restart">Botão Menu de energia</string>
+    <string name="choice_restart_off">Oculto</string>
+    <string name="choice_restart_on">Visível</string>
 </resources>

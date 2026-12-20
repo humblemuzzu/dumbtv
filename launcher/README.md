@@ -51,13 +51,16 @@ Undo: `./launcher/install.sh --undo` gives HOME back to Amazon's launcher.
 | On an input: ☰ Menu | show the input's name again |
 | Hold HOME | Fire OS quick menu (Amazon's, unchanged) |
 
-**Settings on Fire OS 6** opens a short list, because Amazon's own settings page draws its first row
-off the top of the screen there (#77). The list has the sections an app other than Amazon's may open
-directly: Notifications, Network, Applications, Equipment Control, Controllers & Bluetooth Devices
-and Device & Software. Any of them the TV lacks is left out. Below them, **All settings…** opens
-Amazon's settings row for the rest (Display & Sounds, Preferences, Accessibility and more), which need
-Amazon's own signature to open. Like Options › Open Amazon's home screen, that stays on Amazon's home until
-you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings page as before.
+**Settings on Fire OS 6, and on Fire OS 7 with an older Amazon home app,** opens a short list,
+because Amazon's own settings page draws its first row off the top of the screen there (#77). The
+list has the sections an app other than Amazon's may open directly: Notifications, Network,
+Applications, Equipment Control, Controllers & Bluetooth Devices and Device & Software. Any of them
+the TV lacks is left out. Below them, **All settings…** opens Amazon's settings row for the rest
+(Display & Sounds, Preferences, Accessibility and more), which need Amazon's own signature to open.
+Like Options › Open Amazon's home screen, that stays on Amazon's home until you open an app.
+Elsewhere the Settings button opens Amazon's settings page. On Fire OS 7 the version of
+`com.amazon.tv.launcher` decides: 724014210 and older get the list
+(`adb shell dumpsys package com.amazon.tv.launcher | grep versionCode`).
 
 **Options** cycles each setting with ◀ ▶ or OK:
 
@@ -83,12 +86,21 @@ you open an app. On Fire OS 7 and 8 the Settings button opens Amazon's settings 
 | Library banner | shown (default), hidden. It only appears once a library folder holds titles (see below) |
 | Icon pack | off, or an installed icon pack; reads "None installed" until one is ([Icon packs](#icon-packs)) |
 | Art mode | off (default), on: an Art button next to Options opens [Art mode](#art-mode) |
+| Art mode clock | off (default), time, time and date: the time over the paintings, from the Art button and as the screensaver. It follows Clock |
+| Art mode: new picture every | automatic (default: three minutes as the screensaver, five from the Art button), 1, 2, 3, 5, 10, 15 or 30 minutes |
+| Power menu button | hidden (default), shown: a Power menu button next to Options that opens the system power menu (via Guard's global action; no window content read), or My Fire TV / About without Guard. On Fire OS 7, Amazon's own dialog renders dark text on a dimmed panel |
+| Minimum screen awake time | system default, 5 min to 3 h, or always: how long Home keeps the screen awake while resumed after you return Home or press a key. Leaving Home releases the hold |
 
 Icons are loaded at the highest density the app ships, so they stay sharp at tile size.
 
 Below them: Next wallpaper, which apps and inputs appear on the home screen, a
 reset for order, names, picked icons and hidden tiles, and **Open Amazon's home screen**. Apps
 without a TV banner, like the Appstore, start hidden; tick them to add them.
+
+At the bottom, a read-only **Build information** box shows the installed APK's
+version, Git branch and commit, clean/dirty working-tree state, UTC build date,
+minimum SDK, and the current device's manufacturer and model. The device is read
+from Android at runtime; the other values are captured by `build.sh`.
 
 **All apps** is optional. Turn on Options › All apps section to keep the current
 Apps section as **Pinned apps** and add **All apps** below it, in either rows or
@@ -141,12 +153,16 @@ For a TV that mostly shows one source (a Chromecast, a cable box):
 
 - **Options › Show on startup**: pick whether the TV wakes to the Home screen or
   directly to an input (HDMI 1, Chromecast, Live TV, etc.). Saved as `wake_input`
-  in [the settings file](#the-settings-file). Fire OS 7 and 8 only: the wake is seen by
-  the HOME guard, which Fire OS 6 does not run.
+  in [the settings file](#the-settings-file). The HOME guard sees the wake on Fire OS 7
+  and 8, and the Keeper on Fire OS 6. On Fire OS 6 a wake by HDMI-CEC (a source such as
+  an Apple TV turning the TV on) opens the input too: the Keeper replaces Amazon's loading
+  screen, which on some TVs waits 15 s for an input switch that never comes.
 - **Options › Switch to startup input after**: after that long on home with no key pressed (1 to 30
-  minutes, or Off), switch to the startup input. Set it below the screensaver delay
+  minutes, Instant, or Off), switch to the startup input. Set it below the screensaver delay
   (Settings, 5 minutes by default) and the input's own picture, such as a Chromecast's
   ambient photos, takes the screensaver's place. HOME still returns to the home screen.
+  **Instant** switches as soon as the home screen comes up, for a TV that should always
+  show that input; BACK on the input keeps the home screen up until the TV next turns on.
   Saved as `idle_input` in the settings file. `idle_pause=off` stops the idle switch,
   and `idle_pause=<epoch ms>` stops it until then.
 
@@ -248,13 +264,15 @@ labels=focus
 clock=auto
 # off on
 memory=off
+# default, minutes (5, 10, 15, 20, 25, 30, 40, 50, 60, 120, 180), or always
+keep_screen_on=default
 # on off
 inputs=on
 # auto tv home
 switch=auto
 # home, or an input's id (Options › Show on startup)
 wake_input=home
-# off, or minutes on the home screen before wake_input opens (Options › Switch to startup input after)
+# off, instant, or minutes on the home screen before wake_input opens (Options › Switch to startup input after)
 idle_input=off
 # unset, off, or an epoch time in ms until which idle_input waits
 idle_pause=
@@ -268,6 +286,12 @@ rotate=off
 lock=off
 # off on (the Art button)
 art=off
+# off on date (the time, or the time and date, over Art mode; follows clock)
+art_clock=off
+# auto 1 2 3 5 10 15 30 (minutes per picture in Art mode; auto = 3 as the screensaver, 5 from the Art button)
+art_every=auto
+# off on (the Power menu button)
+restart=off
 # off, or an installed icon pack's package
 icon_pack=off
 icon.com.stremio.one=com.example.iconpack/stremio
@@ -351,9 +375,16 @@ returns to the home screen so the banner reloads. Pictures must sit beside
 Paintings on the whole screen, as on a picture-frame TV. With Options › Art mode on, an
 Art button sits next to Options; it can also be the TV's screensaver. A new painting
 comes every five minutes (three as the screensaver) through a fade to black, ◀ ▶ step
-through them, and any other key goes back. The title shows for six seconds after each
+through them, and any other key goes back. Options › Art mode: new picture every
+(`art_every`) sets one interval for both, from 1 to 30 minutes. The title shows for six seconds after each
 change. Nothing is downloaded and no permission is added: the pictures are pushed from a
 computer.
+
+With Options › Art mode clock on (`art_clock=on`, or `date` for the date as well), the
+time sits in the top left corner, away from the caption, over a soft vignette that keeps
+it readable on a light picture. It follows Options › Clock (system, 24-hour or 12-hour),
+stays put while the paintings fade, and changes on the system's minute tick, so nothing
+else is redrawn or woken.
 
 The pictures go in `art/` in the media folder, with an optional `art.txt` beside them,
 one line per picture, tab separated:

@@ -60,11 +60,22 @@ public final class Home extends Activity {
     private static final String APPSTORE = "com.amazon.venezia";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ScreenHold screenHold = new ScreenHold(new ScreenHold.Host() {
+        public long uptime() { return SystemClock.uptimeMillis(); }
+        public void postAt(Runnable task, long uptime) { ui.postAtTime(task, uptime); }
+        public void cancel(Runnable task) { ui.removeCallbacks(task); }
+        public void keepOn(boolean on) {
+            int flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            if (on) getWindow().addFlags(flag);
+            else getWindow().clearFlags(flag);
+        }
+    });
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService colorIo = Executors.newSingleThreadExecutor();
     private final List<TextView> chips = new ArrayList<>();
     /** Opens Art mode; shown only with Options › Art mode on. */
     private TextView artChip;
+    private TextView restartChip;
     private Config cfg;
     private TvInputManager tv;
     private int applied = -1, appsGeneration;
@@ -74,6 +85,7 @@ public final class Home extends Activity {
     private static Home current;
     /** A wake older than this is not acted on: Home was resumed for another reason. */
     private static final long WAKE_WINDOW_MS = 10_000;
+    static volatile boolean stayHome;
     private final Runnable idle = this::idleInput;
     private boolean resumed, landed, unlockOpened;
     private String lastFocusedKind;
@@ -329,6 +341,7 @@ public final class Home extends Activity {
         Guard.arrived(this);
         Filter.wake(this);
         cfg.refresh();
+        screenHold.resume(cfg.get(Config.KEEP_SCREEN_ON));
         cfg.visited();
         if (cfg.version() != applied) apply();
         else background();
@@ -341,7 +354,7 @@ public final class Home extends Activity {
         registerReceiver(time, f);
         tick();
         current = this;
-        if (!wakeInput()) scheduleIdle();
+        if (!wakeInput()) scheduleIdle(true);
     }
 
     /** Guard saw the screen come on while this screen was already resumed. */
@@ -354,30 +367,38 @@ public final class Home extends Activity {
      * instead of staying on the home screen. Returns whether it did.
      */
     private boolean wakeInput() {
-        long at = Guard.wokeAt;
-        if (at == 0 || SystemClock.elapsedRealtime() - at > WAKE_WINDOW_MS) return false;
+        if (!wokeRecently()) return false;
         Guard.wokeAt = 0;
         if (!openConfiguredInput("wake")) return false;
         Guard.shown(); // the input goes on top at once; do not keep the cover up over it
         return true;
     }
 
-    /**
-     * {@code idle_input=<minutes>}: after that long on the home screen with no key pressed, open
-     * the {@code wake_input}. Set it below the screensaver delay (Settings, 5 minutes by default)
-     * and the input's own picture takes the screensaver's place.
-     */
-    private void scheduleIdle() {
+    static boolean wokeRecently() {
+        long at = Guard.wokeAt;
+        return at != 0 && SystemClock.elapsedRealtime() - at <= WAKE_WINDOW_MS;
+    }
+
+    static boolean wakesToInput(Context c) {
+        String id = Config.get(c).get(Config.WAKE_INPUT, null);
+        return id != null && !"home".equals(id) && !"off".equals(id);
+    }
+
+    private void scheduleIdle(boolean resume) {
         ui.removeCallbacks(idle);
+        if (!wakesToInput(this) || idlePaused()) return;
+        String after = cfg.get(Config.IDLE_INPUT, "0").trim();
+        if (Config.IDLE_INSTANT.equals(after)) {
+            if (resume && !stayHome) ui.post(idle);
+            return;
+        }
         int minutes;
         try {
-            minutes = Integer.parseInt(cfg.get(Config.IDLE_INPUT, "0").trim());
+            minutes = Integer.parseInt(after);
         } catch (NumberFormatException e) {
             minutes = 0;
         }
-        String id = cfg.get(Config.WAKE_INPUT, null);
-        if (minutes <= 0 || id == null || "home".equals(id) || "off".equals(id) || idlePaused()) return;
-        ui.postDelayed(idle, minutes * 60_000L);
+        if (minutes > 0) ui.postDelayed(idle, minutes * 60_000L);
     }
 
     /** {@link Config#IDLE_PAUSE}: "off", or a time in the future. */
@@ -429,6 +450,7 @@ public final class Home extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        screenHold.pause();
         inFront = false;
         if (current == this) current = null;
         ui.removeCallbacks(idle);
@@ -480,9 +502,16 @@ public final class Home extends Activity {
     }
 
     @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        screenHold.interact();
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        if (resumed) scheduleIdle();
+        if (resumed) scheduleIdle(false);
         if (moving == null) return super.dispatchKeyEvent(e);
+        onUserInteraction();
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             switch (e.getKeyCode()) {
                 case KeyEvent.KEYCODE_DPAD_LEFT:
@@ -772,6 +801,9 @@ public final class Home extends Activity {
         under.leftMargin = dp(2);
         when.addView(meter, under);
         head.addView(when, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        restartChip = chip(getString(R.string.restart), R.drawable.chip_restart, R.drawable.chip_restart_mark,
+                v -> openRestart());
+        head.addView(restartChip);
         artChip = chip(getString(R.string.art), R.drawable.chip_art, R.drawable.chip_art_mark,
                 v -> startActivity(new Intent(this, ArtScreen.class)));
         head.addView(artChip);
@@ -922,6 +954,7 @@ public final class Home extends Activity {
             c.setVisibility(locked() ? View.GONE : View.VISIBLE);
         }
         if (!"on".equals(cfg.get(Config.ART))) artChip.setVisibility(View.GONE);
+        if (!"on".equals(cfg.get(Config.RESTART))) restartChip.setVisibility(View.GONE);
         meter.setVisibility("on".equals(cfg.get(Config.MEMORY)) ? View.VISIBLE : View.GONE);
         meter.setAccent(accent);
         hero.setAccent(accent);
@@ -1289,8 +1322,7 @@ public final class Home extends Activity {
     }
 
     private void tick() {
-        String mode = cfg.get(Config.CLOCK);
-        boolean h24 = "24h".equals(mode) || "auto".equals(mode) && DateFormat.is24HourFormat(this);
+        boolean h24 = Config.hours24(cfg.get(Config.CLOCK), DateFormat.is24HourFormat(this));
         Date now = new Date();
         if (h24) {
             clock.setText(DateFormat.format("HH:mm", now));
@@ -1392,7 +1424,8 @@ public final class Home extends Activity {
     /**
      * Fire OS answers the generic settings action with a stub that reopens Amazon's home, which
      * Guard then replaces with ours. The TV settings entry point opens the real settings screen,
-     * except on Fire OS 6, where that page draws off the top of the screen: see FireSettings.
+     * except where that page draws off the top of the screen (Fire OS 6, and Fire OS 7 with an
+     * older Amazon home app): see FireSettings.
      */
     private void openSettings() {
         Intent tvSettings = new Intent(Intent.ACTION_MAIN)
@@ -1403,6 +1436,17 @@ public final class Home extends Activity {
         }
         boolean found = tvSettings.resolveActivity(getPackageManager()) != null;
         launch(found ? tvSettings : new Intent(Settings.ACTION_SETTINGS), null);
+    }
+
+    private void openRestart() {
+        if (Guard.powerMenu()) return;
+        Intent fire = FireSettings.device(this);
+        if (fire != null) {
+            launch(fire, null);
+            return;
+        }
+        Intent about = new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS);
+        launch(about.resolveActivity(getPackageManager()) != null ? about : new Intent(Settings.ACTION_SETTINGS), null);
     }
 
     private void settingsList() {
@@ -1429,7 +1473,14 @@ public final class Home extends Activity {
         if (APPSTORE.equals(it.id)) {
             Intent store = new Intent(Intent.ACTION_MAIN)
                     .setClassName(APPSTORE, APPSTORE + ".ade.ADEHomeActivity");
-            if (store.resolveActivity(getPackageManager()) != null) return store;
+            // PackageManager checks existence; Intent.resolveActivity returns explicit components unchecked.
+            if (getPackageManager().resolveActivity(store, 0) != null) return store;
+            Intent apps = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .setPackage(Guard.AMAZON).putExtra("navigate_node", "l_apps");
+            if (getPackageManager().resolveActivity(apps, 0) != null) {
+                Guard.pause();
+                return apps;
+            }
         }
         return new Intent(it.intent);
     }

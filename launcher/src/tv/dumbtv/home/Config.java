@@ -43,10 +43,11 @@ final class Config {
      */
     static final String WAKE_INPUT = "wake_input";
     /**
-     * How long on home with no key pressed before switching to {@link #WAKE_INPUT}, in minutes.
-     * "off", unset or 0 disables the idle switch.
+     * How long on home with no key pressed before switching to {@link #WAKE_INPUT}, in minutes,
+     * or {@link #IDLE_INSTANT}. "off", unset or 0 disables the idle switch.
      */
     static final String IDLE_INPUT = "idle_input";
+    static final String IDLE_INSTANT = "instant";
     /**
      * Stops {@code idle_input}: "off", or until an epoch time in ms. Unset or "0" lets it run.
      */
@@ -145,7 +146,30 @@ final class Config {
     /** The Art button next to Options: paintings from art/ in the media folder, see ArtView. */
     static final Choice ART = new Choice("art", "Art mode", "off",
             new String[] {"off", "on"}, new String[] {"Off", "On"});
-    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART};
+    static final Choice ART_CLOCK = new Choice("art_clock", "Art mode clock", "off",
+            new String[] {"off", "on", "date"}, new String[] {"Off", "Time", "Time and date"});
+    static final Choice ART_EVERY = new Choice("art_every", "Art mode: new picture every", "auto",
+            new String[] {"auto", "1", "2", "3", "5", "10", "15", "30"},
+            new String[] {"Automatic", "1 min", "2 min", "3 min", "5 min", "10 min", "15 min", "30 min"});
+    static final Choice RESTART = new Choice("restart", "Power menu button", "off",
+            new String[] {"off", "on"}, new String[] {"Hidden", "Shown"});
+    static final Choice KEEP_SCREEN_ON = new Choice("keep_screen_on", "Minimum screen awake time", "default",
+            new String[] {"default", "5", "10", "15", "20", "25", "30", "40", "50", "60", "120", "180", "always"},
+            new String[] {"System default", "5 min", "10 min", "15 min", "20 min", "25 min", "30 min", "40 min", "50 min", "1 h", "2 h", "3 h", "Always"});
+    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY, ART, ART_CLOCK, ART_EVERY, RESTART, KEEP_SCREEN_ON};
+
+    static boolean hours24(String clock, boolean system24h) {
+        return "24h".equals(clock) || "auto".equals(clock) && system24h;
+    }
+
+    static long artEvery(String value, long automaticMs) {
+        try {
+            int minutes = Integer.parseInt(value);
+            return minutes > 0 ? minutes * 60_000L : automaticMs;
+        } catch (NumberFormatException e) {
+            return automaticMs;
+        }
+    }
 
     /** Folder of wallpapers, next to home.conf, that Background › Image file rotates through. */
     static final String WALLPAPERS = "wallpapers";

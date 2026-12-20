@@ -74,7 +74,9 @@ final class Catalog {
     static void art(Context c, Item it, boolean cornerIcon, Drawable replacement) {
         if (it.info == null) return;
         boolean wide = replacement != null && isWide(replacement);
-        it.banner = wide ? replacement : replacement == null ? loadBanner(c, it.info) : null;
+        Drawable own = replacement == null ? loadBanner(c, it.info) : null;
+        if (own != null && !isWide(own)) own = null;
+        it.banner = wide ? replacement : own;
         it.icon = replacement != null && !wide ? replacement
                 : it.banner == null || cornerIcon ? sharpIcon(c, it.info) : null;
     }
@@ -168,7 +170,11 @@ final class Catalog {
 
     /** TV banners are 16:9; anything clearly wider than tall is drawn across the whole tile. */
     static boolean isWide(Drawable d) {
-        return d.getIntrinsicWidth() * 3 > d.getIntrinsicHeight() * 4;
+        return isWide(d.getIntrinsicWidth(), d.getIntrinsicHeight());
+    }
+
+    static boolean isWide(int w, int h) {
+        return w > 0 && h > 0 ? (long) w * 3 > (long) h * 4 : w < 0 && h < 0;
     }
 
     /**

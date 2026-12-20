@@ -5,6 +5,7 @@
 
     <!-- Home screen -->
     <string name="options">Opzioni</string>
+    <string name="build_device">Dispositivo: %1$s %2$s</string>
     <string name="art">Arte</string>
     <string name="settings">Impostazioni</string>
     <string name="row_apps">App</string>
@@ -119,7 +120,13 @@
     <string name="choice_wake_input_home">Schermata iniziale</string>
     <string name="choice_idle_input">Passa all\'ingresso iniziale dopo</string>
     <string name="choice_idle_input_off">Disattivato</string>
+    <string name="choice_idle_input_instant">Subito</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
+    <string name="choice_keep_screen_on">Tempo minimo con lo schermo acceso</string>
+    <string name="choice_keep_screen_on_default">Predefinito di sistema</string>
+    <string name="choice_keep_screen_on_minutes">%1$d min</string>
+    <string name="choice_keep_screen_on_hours">%1$d h</string>
+    <string name="choice_keep_screen_on_always">Sempre</string>
     <string name="choice_background">Sfondo</string>
     <string name="choice_background_black">Nero</string>
     <string name="choice_background_graphite">Grafite</string>
@@ -160,4 +167,15 @@
     <string name="choice_art">Modalità Arte</string>
     <string name="choice_art_off">Spenta</string>
     <string name="choice_art_on">Accesa</string>
+    <string name="choice_art_clock">Orologio in modalità Arte</string>
+    <string name="choice_art_clock_off">Spento</string>
+    <string name="choice_art_clock_on">Ora</string>
+    <string name="choice_art_clock_date">Ora e data</string>
+    <string name="choice_art_every">Modalità Arte: nuova immagine ogni</string>
+    <string name="choice_art_every_auto">Automatico</string>
+    <string name="choice_art_every_minutes">%1$s min</string>
+    <string name="restart">Menu spegnimento</string>
+    <string name="choice_restart">Pulsante menu spegnimento</string>
+    <string name="choice_restart_off">Nascosto</string>
+    <string name="choice_restart_on">Visibile</string>
 </resources>
