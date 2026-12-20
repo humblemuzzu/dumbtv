@@ -182,9 +182,8 @@ public final class Options extends Activity {
         TextView help = Ui.text(this, 13, Ui.FAINT, Ui.MEDIUM);
         help.setLineSpacing(0, 1.4f);
         help.setPadding(dp(16), dp(14), dp(16), dp(14));
-        help.setFocusable(true);
+        help.setFocusable(false);
         help.setText(text);
-        refreshers.add(() -> style(help));
         list.addView(help);
         return help;
     }
@@ -328,6 +327,8 @@ public final class Options extends Activity {
                 // The first heading cannot take focus: reveal it along with the first row.
                 if (down && key == KeyEvent.KEYCODE_DPAD_UP && next <= 0)
                     pages[selected].smoothScrollTo(0, 0);
+                if (down && key == KeyEvent.KEYCODE_DPAD_DOWN && next >= rows.size() - 1)
+                    pages[selected].smoothScrollTo(0, lists[selected].getHeight());
                 return true;
             }
             if (key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {

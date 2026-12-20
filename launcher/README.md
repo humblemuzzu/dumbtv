@@ -551,6 +551,7 @@ Delete both to stop.
 | `src/.../Aurora.java` | animated aurora background behind the rows |
 | `src/.../AuroraPalette.java` | color math for the aurora background, host-testable |
 | `src/.../Backdrop.java` | loops `background.mp4` behind the rows |
+| `src/.../BackgroundModes.java` | groups existing background values into Color, Image, Video and Aurora modes |
 | `src/.../BrandColors.java` | local brand-color lookup table for Afterglow tiles |
 | `src/.../Filter.java` | wakes `personalDNSfilter` on HOME, boot and a 15-minute alarm |
 | `src/.../FireSettings.java` | section list for Fire OS 6 and older Fire OS 7 TVs (#77) |
@@ -571,6 +572,7 @@ Delete both to stop.
 | `release-check.sh` | checks that the version, the built APK and the GitHub release agree |
 | `tests/ArtTest.java` | Art mode `art.txt`, clock and interval tests, run by CI |
 | `tests/AuroraPaletteTest.java` | aurora color math tests, run by CI |
+| `tests/BackgroundModesTest.java` | background mode grouping and round-trip tests, run by CI |
 | `tests/FocusColorTest.java` | host-side test for `FocusColor`, run by CI |
 | `tests/GridGeometryTest.java` | grid column and spacing tests, run by CI |
 | `tests/HomeRetryTest.java` | HOME burst retry state machine tests, run by CI |
