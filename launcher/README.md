@@ -225,6 +225,125 @@ adb shell pm disable-user --user 0 <pack package>
 
 The icons are the pack author's, under the pack's licence.
 
+### Make a pack for your own apps
+
+Some apps ship art that makes a poor tile. On UK Fire TVs, for example
+([#276](https://github.com/humblemuzzu/dumbtv/issues/276)):
+
+- **A splash screen as the banner.** BBC iPlayer and Channel 4 give their 1920x1080
+  loading screen as `android:banner`, so the tile is a small logo in a big dark card.
+- **A square banner.** 5 gives the same square picture as banner and icon. Since 1.15
+  it is drawn as a centred icon instead of stretched, but it is still small on a card.
+- **No banner.** The Appstore has only an icon, centred on a card.
+
+A pack of your own fixes these, made from the art already inside the apps. The
+pictures are the apps' logos, so keep the pack for your own TVs. It needs the
+`aapt2`, `zipalign` and `apksigner` from [Build it yourself](#build-it-yourself);
+no Java code is compiled.
+
+**1. Find the app's art.** Pull the app's APK and ask aapt2 what it uses:
+
+```sh
+adb shell pm path uk.co.bbc.iplayer        # prints package:/data/app/.../base.apk
+adb pull /data/app/.../base.apk iplayer.apk
+aapt2 dump badging iplayer.apk | grep -E "^application:|launchable-activity"
+```
+
+The `application:` line names the files of `icon=` and `banner=`. The
+`leanback-launchable-activity` line (or `launchable-activity`, for apps without
+one) gives the activity for the appfilter. To see every size of a picture, look it
+up by its name, then copy the biggest out:
+
+```sh
+aapt2 dump resources iplayer.apk | grep -A6 "drawable/ic_launcher$"
+unzip -p iplayer.apk res/drawable-mdpi-v4/ic_launcher.png > iplayer-icon.png
+```
+
+A file ending in `.xml` is a vector: `aapt2 dump xmltree --file <file> app.apk`
+prints its size, colours and paths.
+
+**2. Make 16:9 pictures.** A picture wider than 4:3 fills the tile, and tiles decode
+it at up to 480x270, so 512x288 or bigger is plenty. What worked for the four apps
+above:
+
+- iPlayer: its 512x512 icon, cropped to the middle 512x288.
+- Channel 4: its icon (`ic_launcher`) is already a 1280x720 banner; use it as it is.
+- 5: its square vector on a 16:9 canvas (below).
+- Appstore: its icon, padded with white to 16:9.
+
+On a Mac, `sips` does the cropping and padding:
+
+```sh
+sips -c 288 512 iplayer-icon.png --out res/drawable-nodpi/iplayer.png
+sips -p 512 910 --padColor FFFFFF appstore-icon.png --out res/drawable-nodpi/appstore.png
+```
+
+With ImageMagick, `magick in.png -gravity center -background white -extent 512x288
+out.png` does either. For a square vector, widen its viewport to 16:9, fill the new
+width with its background colour and move its paths to the middle. A 108x108 icon
+becomes 192x108, shifted by (192 - 108) / 2 = 42, saved as `res/drawable/my5.xml`:
+
+```xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="192" android:viewportHeight="108">
+    <!-- the icon's background colour, across the whole width -->
+    <path android:fillColor="#ff000000" android:pathData="M0,0h192v108h-192z" />
+    <group android:translateX="42">
+        <!-- the icon's own <path> lines, from aapt2 dump xmltree -->
+    </group>
+</vector>
+```
+
+**3. Map the apps.** `res/xml/appfilter.xml` gives each app's activity its picture,
+by file name without the extension:
+
+```xml
+<resources>
+    <item component="ComponentInfo{uk.co.bbc.iplayer/uk.co.bbc.MainActivity}" drawable="iplayer" />
+    <item component="ComponentInfo{com.channel4.ondemand/com.channel4.ondemand.Channel4Activity}" drawable="channel4" />
+    <item component="ComponentInfo{com.mobileiq.demand5/com.channel5.my5.tv.ui.splash.view.SplashActivity}" drawable="my5" />
+    <item component="ComponentInfo{com.amazon.venezia/com.amazon.venezia.grid.AppsGridLauncherActivity}" drawable="appstore" />
+</resources>
+```
+
+**4. Build it.** Next to `res/`, an `AndroidManifest.xml` with no code, no permissions
+and no launcher entry, so the pack gets no tile of its own:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="local.my.tiles">
+    <application android:label="My tiles" android:hasCode="false">
+        <activity android:name=".Pack" android:exported="true">
+            <intent-filter>
+                <action android:name="org.adw.launcher.THEMES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+```
+
+Then, in that folder:
+
+```sh
+SDK=${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}
+BT=$SDK/build-tools/34.0.0
+export PATH="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}/bin:$PATH"   # keytool, apksigner
+"$BT/aapt2" compile --dir res -o res.zip
+"$BT/aapt2" link -o unsigned.apk -I "$SDK/platforms/android-25/android.jar" \
+  --manifest AndroidManifest.xml --min-sdk-version 25 --version-code 1 res.zip
+"$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
+keytool -genkeypair -keystore tiles.keystore -alias tiles -keyalg RSA -keysize 2048 \
+  -validity 10000 -dname "CN=My tiles"
+"$BT/apksigner" sign --ks tiles.keystore --out my-tiles.apk aligned.apk
+adb install my-tiles.apk
+```
+
+Pick **My tiles** under **Options › Icon pack**. Keep `tiles.keystore`: a new version
+of the pack, with `--version-code 2` and `adb install -r`, must be signed with the
+same key.
+
 ## Languages
 
 dumbtv home follows the TV's language: English, French, German, Italian, Portuguese (Brazil)
