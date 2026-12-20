@@ -312,7 +312,7 @@ keytool -genkeypair -keystore tiles.keystore -alias tiles -keyalg RSA -keysize 2
 adb install my-tiles.apk
 ```
 
-Pick **My tiles** under **Options › Icon pack**. Keep `tiles.keystore`: a new version
+Pick **My tiles** under **Tiles › Icon pack**. Keep `tiles.keystore`: a new version
 of the pack, with `--version-code 2` and `adb install -r`, must be signed with the
 same key.
 
