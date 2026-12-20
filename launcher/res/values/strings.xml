@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="help_switch_auto">Uses dumbtv if nothing better is detected.</string>
+    <string name="help_switch_tv">Uses the TV’s input app if available, otherwise dumbtv.</string>
+    <string name="help_switch_home">Shows the input directly in dumbtv.</string>
+    <string name="section_general">General</string>
     <string name="app_name">dumbtv</string>
     <!-- Not translated: scripts/accessibility.sh finds the bound service by this label. -->
     <string name="guard_label" translatable="false">dumbtv home button</string>
@@ -8,6 +12,9 @@
     <!-- Home screen -->
     <string name="options">Options</string>
     <string name="build_device">Device: %1$s %2$s</string>
+    <string name="options_group_appearance">Appearance</string>
+    <string name="help_switch_delay">How long Home stays idle before switching to the selected input.</string>
+    <string name="options_group_home">Preferences</string>
     <string name="art">Art</string>
     <string name="settings">Settings</string>
     <string name="row_apps">Apps</string>
@@ -22,7 +29,7 @@
     <string name="tile_unpin">Unpin</string>
     <string name="tile_icon">Icon</string>
     <string name="tile_app_info">App info</string>
-    <string name="move_needs_order">App order is Recently used. Pick Your order in Options to move tiles.</string>
+    <string name="move_needs_order">To move tiles, set Apps › Order to Your order.</string>
     <string name="hidden_toast">Hidden. Bring it back from Options.</string>
     <string name="unpinned_toast">Unpinned. Find it in All apps.</string>
     <string name="rename_title">Rename</string>
@@ -50,26 +57,39 @@
 
     <!-- Options -->
     <string name="next_wallpaper">Next wallpaper</string>
-    <string name="apps_on_home">Apps on home screen</string>
-    <string name="inputs_on_home">Inputs on home screen</string>
-    <string name="reset_layout">Reset order, names and hidden tiles</string>
-    <string name="export_settings">Export settings for adb pull</string>
+    <string name="apps_on_home">Pinned apps</string>
+    <string name="inputs_on_home">Inputs to show</string>
+    <string name="reset_layout">Restore defaults</string>
+    <string name="export_settings">Export for adb</string>
     <string name="export_done">Saved to %1$s</string>
     <string name="export_failed">Could not write the copy</string>
-    <string name="open_amazon_home">Open Amazon\'s home screen</string>
+    <string name="open_amazon_home">Open Amazon home screen</string>
     <string name="done">Done</string>
     <string name="reset_title">Reset the home screen layout?</string>
-    <string name="reset_message">Order, names, picked icons and hidden tiles go back to default. Colors and sizes stay.</string>
+    <string name="reset_message">Restores tile order, names, icons and visibility. Colors and sizes stay the same.</string>
     <string name="reset">Reset</string>
     <string name="lock_on">Options and Settings are hidden on the home screen now. Hold ☰ Menu for %1$d seconds to come back here.</string>
-    <string name="about">Settings file: %1$s\nOne wallpaper: name it exactly wallpaper.jpg (or .png) and put it in that folder\nSeveral wallpapers: put them in %2$s/ with any names, and pick a rotation\nThen pick Background › Image file or Adaptive wallpaper tint. No permission is needed\nOn Fire OS 8 adb cannot reach that folder; use %3$s instead (Export settings puts a copy there)\nAdaptive wallpaper tint shows graphite until you add a wallpaper\nLibrary banner: put pictures and %4$s in %5$s/ in that folder\nIcon pack: install one, then pick it above; hold OK on a tile › Icon to pick one app\'s icon\nNo internet permission. No tracking, no ads, no accounts.</string>
+    <string name="help_sleep">Keeps Home awake for at least the selected time.</string>
+    <string name="help_settings">Settings file: %1$s\nOn Fire OS 8, adb cannot access this file. Use Export for adb to copy it to %2$s</string>
+    <string name="bg_mode">Mode</string>
+    <string name="bg_mode_color">Color</string>
+    <string name="bg_mode_image">Image</string>
+    <string name="bg_mode_video">Video</string>
+    <string name="bg_mode_aurora">Aurora</string>
+    <string name="bg_color">Color</string>
+    <string name="bg_color_adaptive">Adaptive</string>
+    <string name="bg_image_tint">Adaptive tint</string>
+    <string name="bg_help_video">Use adb to copy background.mp4 to %1$s. The video loops without sound.</string>
+    <string name="help_wallpapers">For one wallpaper, put wallpaper.jpg or wallpaper.png in %1$s. For several, put images with any names in %1$s/%2$s/ and choose a rotation.\nOn Fire OS 8, use %3$s instead of the settings folder when copying with adb.\nIn Image settings, turn on Adaptive tint to tint the wallpaper with a color from the focused app.</string>
+    <string name="help_library">Library banner: use adb to put images and %1$s in %2$s</string>
+    <string name="help_icons">Install an icon pack, then select it under Icon pack. To change one app’s icon, hold OK on its tile and choose Icon.</string>
 
     <string name="icon_for">Icon for %1$s</string>
     <string name="icon_filter">Filter by name</string>
     <string name="icon_reading">Reading the icon pack…</string>
     <string name="icon_automatic">Automatic</string>
     <string name="icon_own">App\'s own picture</string>
-    <string name="icon_no_pack">No icon pack chosen. Pick one under Options › Icon pack.</string>
+    <string name="icon_no_pack">Choose a pack under Tiles › Icon pack.</string>
     <string name="icon_count">%1$d icons</string>
     <string name="icon_count_of">%1$d of %2$d icons</string>
 
@@ -87,7 +107,9 @@
     <string name="choice_accent_red">Red</string>
     <string name="choice_accent_pink">Pink</string>
     <string name="choice_accent_violet">Violet</string>
-    <string name="choice_tiles">Tile size</string>
+    <string name="section_tiles">Tiles</string>
+    <string name="section_startup">Startup</string>
+    <string name="choice_tiles">Size</string>
     <string name="choice_tiles_small">Small</string>
     <string name="choice_tiles_medium">Medium</string>
     <string name="choice_tiles_large">Large</string>
@@ -97,38 +119,38 @@
     <string name="choice_position">Home position</string>
     <string name="choice_position_top">Top</string>
     <string name="choice_position_bottom">Bottom</string>
-    <string name="choice_order">App order</string>
+    <string name="choice_order">Order</string>
     <string name="choice_order_custom">Your order</string>
     <string name="choice_order_recent">Recently used</string>
     <string name="choice_labels">App names</string>
     <string name="choice_labels_focus">On focus</string>
     <string name="choice_labels_always">Always</string>
     <string name="choice_labels_never">Never</string>
-    <string name="choice_clock">Clock</string>
-    <string name="choice_clock_auto">System</string>
+    <string name="choice_clock">Clock format</string>
+    <string name="choice_clock_auto">System default</string>
     <string name="choice_clock_24h">24-hour</string>
     <string name="choice_clock_12h">12-hour</string>
     <string name="choice_memory">Memory meter</string>
     <string name="choice_memory_off">Hidden</string>
-    <string name="choice_memory_on">Shown</string>
-    <string name="choice_inputs">Inputs row</string>
-    <string name="choice_inputs_on">Shown</string>
+    <string name="choice_memory_on">Visible</string>
+    <string name="choice_inputs">Inputs section</string>
+    <string name="choice_inputs_on">Visible</string>
     <string name="choice_inputs_off">Hidden</string>
     <string name="choice_switch">Open inputs with</string>
     <string name="choice_switch_auto">Automatic</string>
     <string name="choice_switch_tv">The TV\'s app</string>
     <string name="choice_switch_home">dumbtv home</string>
-    <string name="choice_wake_input">Show on startup</string>
+    <string name="choice_wake_input">Start on</string>
     <string name="choice_wake_input_home">Home screen</string>
-    <string name="choice_idle_input">Switch to startup input after</string>
+    <string name="choice_idle_input">Switch delay</string>
     <string name="choice_idle_input_off">Off</string>
     <string name="choice_idle_input_instant">Instant</string>
     <string name="choice_idle_input_minutes">%1$s min</string>
-    <string name="choice_keep_screen_on">Minimum screen awake time</string>
+    <string name="choice_keep_screen_on">Sleep after</string>
     <string name="choice_keep_screen_on_default">System default</string>
     <string name="choice_keep_screen_on_minutes">%1$d min</string>
     <string name="choice_keep_screen_on_hours">%1$d h</string>
-    <string name="choice_keep_screen_on_always">Always</string>
+    <string name="choice_keep_screen_on_always">Never</string>
     <string name="choice_background">Background</string>
     <string name="choice_background_black">Black</string>
     <string name="choice_background_graphite">Graphite</string>
@@ -138,7 +160,7 @@
     <string name="choice_background_adaptive_tint">Adaptive wallpaper tint</string>
     <string name="choice_background_aurora">Aurora</string>
     <string name="choice_background_video">Video file</string>
-    <string name="choice_dim">Image dim</string>
+    <string name="choice_dim">Dim</string>
     <string name="choice_rotate">Wallpaper rotation</string>
     <string name="choice_rotate_off">Off</string>
     <string name="choice_rotate_visit">Every return home</string>
@@ -148,27 +170,27 @@
     <string name="choice_lock">Child lock</string>
     <string name="choice_lock_off">Off</string>
     <string name="choice_lock_on">On</string>
-    <string name="choice_tile_style">App tile style</string>
+    <string name="choice_tile_style">Style</string>
     <string name="choice_tile_style_original">Original</string>
     <string name="choice_tile_style_afterglow">Afterglow</string>
-    <string name="choice_tile_fill">Tile fill</string>
+    <string name="choice_tile_fill">Fill</string>
     <string name="choice_tile_fill_clear">See-through</string>
     <string name="choice_tile_fill_solid">Solid</string>
-    <string name="choice_chips">Chip style</string>
+    <string name="choice_chips">Button style</string>
     <string name="choice_chips_text">Text</string>
     <string name="choice_chips_icons">Icons</string>
     <string name="choice_all_apps">All apps section</string>
     <string name="choice_all_apps_off">Hidden</string>
-    <string name="choice_all_apps_on">Shown</string>
+    <string name="choice_all_apps_on">Visible</string>
     <string name="choice_icon_pack">Icon pack</string>
     <string name="icon_pack_off">Off</string>
     <string name="icon_pack_none">None installed</string>
     <string name="choice_library">Library banner</string>
-    <string name="choice_library_on">Shown</string>
+    <string name="choice_library_on">Visible</string>
     <string name="choice_library_off">Hidden</string>
-    <string name="choice_art">Art mode</string>
-    <string name="choice_art_off">Off</string>
-    <string name="choice_art_on">On</string>
+    <string name="choice_art">Art button</string>
+    <string name="choice_art_off">Hidden</string>
+    <string name="choice_art_on">Visible</string>
     <string name="choice_art_clock">Art mode clock</string>
     <string name="choice_art_clock_off">Off</string>
     <string name="choice_art_clock_on">Time</string>
@@ -179,5 +201,5 @@
     <string name="restart">Power menu</string>
     <string name="choice_restart">Power menu button</string>
     <string name="choice_restart_off">Hidden</string>
-    <string name="choice_restart_on">Shown</string>
+    <string name="choice_restart_on">Visible</string>
 </resources>
