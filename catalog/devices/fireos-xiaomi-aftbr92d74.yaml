@@ -1,12 +1,14 @@
 id: fireos-xiaomi-aftbr92d74
-title: "Xiaomi TV F Pro 75 Fire TV (AFTBR92D74)"
+title: "Xiaomi TV F Pro 75 and F 65 2026 Fire TV (AFTBR92D74)"
 contributors:
   - Jeff909Dev
+  - jcastro0x
 platform: fireos
 status: tested
-tested_on: "RS8185.3885N"
+tested_on: "RS8185.3885N (F Pro 75, full pass); RS8186.3976N (F 65 2026, launcher only)"
 models:
   - "Xiaomi TV F Pro 75 (L75MB-FPEU)"
+  - "Xiaomi TV F 65 2026 (L65MB-FAEU, ginzaeu)"
 adb:
   port: 5555
   transport: wifi
@@ -28,7 +30,8 @@ quirks:
   - "dnsfilter.sh's own self-test reported www.youtube.com allowed on that first run, so the DNS problem only showed up in verify.sh"
   - "launcher.sh bound HOME on the first run"
   - "verify.sh's home-key check failed once while SmartTube's sign-in screen was in front right after youtube.sh; it passed after the next reboot"
-notes: "Full pass with PRIME=1, ALEXA=1, LAUNCHER=1, DNSFILTER=1, YOUTUBE=1 and DNS_UPSTREAM set to public resolvers: debloat.sh 33 disabled, 0 protected, 4 absent, 0 suspect; lockdown.sh restricted 6 protected packages; verify.sh all checks passed with 34 packages disabled (including the stock YouTube app), HOME on dumbtv home 1.7 and personalDNSfilter owning the VPN"
+  - "Second unit, Xiaomi TV F 65 2026 (L65MB-FAEU, RS8186.3976N, issue #266): launcher-only test (dumbtv home 1.14 built from source, no debloat or DNS filter; verify.sh not run). Guard bound and redirected HOME with min_futurity=0, including after standby and reboot; with the default 5 s delay HOME stayed on Amazon. Spanish developer path: Ajustes > Dispositivo y software > Opciones de desarrollador > Depuración ADB. ADB debugging also switched off after reboot twice."
+notes: "F Pro 75: full pass with PRIME=1, ALEXA=1, LAUNCHER=1, DNSFILTER=1, YOUTUBE=1 and DNS_UPSTREAM set to public resolvers: debloat.sh 33 disabled, 0 protected, 4 absent, 0 suspect; lockdown.sh restricted 6 protected packages; verify.sh all checks passed with 34 packages disabled (including the stock YouTube app), HOME on dumbtv home 1.7 and personalDNSfilter owning the VPN. F 65 2026: launcher-only check passed three days of daily use (Prime Video, Spotify, AirPlay, mobile remote, HDMI 1 with CEC); returning from Prime Video was sometimes ~3 s slow."
 verify:
   blocked: data/blocklists/verify-blocked.txt
   allowed: data/blocklists/verify-allowed.txt

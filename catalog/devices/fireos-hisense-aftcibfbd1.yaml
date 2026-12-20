@@ -1,15 +1,17 @@
 id: fireos-hisense-aftcibfbd1
-title: "Hisense 65U65SFC, 75U65SFC Pro Fire TV Edition (AFTCIBFBD1)"
+title: "Hisense 65U65SFC, 75U65SFC Pro, 85U6SF Pro Fire TV Edition (AFTCIBFBD1)"
 contributors:
   - sonofamitch86
   - jjwright8
   - thesmackdown
+  - cubeslice
 platform: fireos
 status: tested
-tested_on: "Fire OS 8.1.8.0, RS8180.3749N (two units); Fire OS 8.1.8.5 (third unit)"
+tested_on: "Fire OS 8.1.8.0, RS8180.3749N (two units); Fire OS 8.1.8.5, RS8185.3901N (third and fourth units)"
 models:
   - "AFTCIBFBD1 (Hisense 65U65SFC Pro Fire TV Edition)"
   - "AFTCIBFBD1 (Hisense 75U65SFC Pro Fire TV Edition)"
+  - "AFTCIBFBD1 (Hisense 85U6SF Pro Fire TV Edition)"
 adb:
   port: 5555
   transport: wifi
@@ -22,7 +24,7 @@ prompts:
     fix: "tick Always allow from this computer, press Allow on the remote"
   - name: "Unable to Detect Your Remote (after a reboot, Bluetooth remote not yet reconnected)"
     blocks_automation: true
-    fix: "press any remote button (or hold Home 10 s), press OK, then run ./scripts/dnsfilter.sh -y again; com.amazon.vizzini stayed enabled"
+    fix: "press any remote button (or hold Home 10 s), press OK (or send adb shell input keyevent KEYCODE_DPAD_CENTER while OK has focus), then run ./scripts/dnsfilter.sh -y again; com.amazon.vizzini stayed enabled"
 data:
   packages: data/fireos/packages.txt
   protected: data/fireos/protected.txt
@@ -35,7 +37,8 @@ quirks:
   - "Second unit (issue #218): dnsfilter.sh needed no one at the remote. The backup service is off, so it typed the settings into personalDNSfilter's config editor over adb (about two minutes), rebooted, and its self-test passed. Unable to Detect Your Remote did not appear on either reboot."
   - "Second unit: com.amazon.tv.developer.dataservice kept running after it was disabled; debloat.sh switched its ops off and blocked its metered data."
   - "Third unit, 75U65SFC Pro on Fire OS 8.1.8.5 (issue #253): Android/data/dnsfilter.android/files/PersonalDNSFilter was visible to test -d over adb while writes still failed with Permission denied, and the backup service is off. dnsfilter.sh now checks writability and falls back to its config-editor path on Android 11+; with that, configure_in_app typed the settings automatically and verify.sh passed every check."
-notes: "Three units. Third unit (75U65SFC Pro, Fire OS 8.1.8.5): full pass through configure_in_app, verify.sh exited 0. Second unit (RS8180.3749N): full pass with dumbtv home 1.11 (32 disabled, 5 absent, 0 suspect), verify.sh all checks passed. First unit (RS8180.3749N): debloat.sh (32 packages disabled, 5 absent, 0 suspect), lockdown.sh, dnsfilter.sh and launcher.sh ran with PRIME=1 ALEXA=1 LAUNCHER=1 DNSFILTER=1 YOUTUBE=0; verify.sh reported all checks passed. SmartTube was installed alongside the stock YouTube app, which stayed enabled."
+  - "Fourth unit, 85U6SF Pro on Fire OS 8.1.8.5 (RS8185.3901N): on macOS the first adb connect returned 'Operation not permitted' until adb kill-server restarted the daemon. com.amazon.neo.minerva.logcat and com.amazon.tv.developer.dataservice survived their disable and had ops/metered data blocked. The Unable to Detect Your Remote overlay (amazon.fireos:id/ok_button) blocked dnsfilter.sh's first configure_in_app run and was dismissed remotely with adb shell input keyevent KEYCODE_DPAD_CENTER; re-running dnsfilter.sh -y then succeeded and passed its self-test. Ambient Experience (com.amazon.tv.ftvambient) and screensavers (com.amazon.ftv.screensaver) stayed enabled and kept working."
+notes: "Four units. Fourth unit (85U6SF Pro, RS8185.3901N): full pass with dumbtv home 1.14 and PRIME=1 ALEXA=1 LAUNCHER=1 DNSFILTER=1 YOUTUBE=0 (33 disabled, 4 absent, 0 suspect; 400-entry filter via configure_in_app), SmartTube installed alongside stock YouTube, verify.sh all checks passed. Third unit (75U65SFC Pro, Fire OS 8.1.8.5): full pass through configure_in_app, verify.sh exited 0. Second unit (RS8180.3749N): full pass with dumbtv home 1.11 (32 disabled, 5 absent, 0 suspect), verify.sh all checks passed. First unit (RS8180.3749N): debloat.sh (32 packages disabled, 5 absent, 0 suspect), lockdown.sh, dnsfilter.sh and launcher.sh ran with PRIME=1 ALEXA=1 LAUNCHER=1 DNSFILTER=1 YOUTUBE=0; verify.sh reported all checks passed. SmartTube was installed alongside the stock YouTube app, which stayed enabled."
 verify:
   blocked: data/blocklists/verify-blocked.txt
   allowed: data/blocklists/verify-allowed.txt
