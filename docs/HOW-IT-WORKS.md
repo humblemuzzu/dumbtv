@@ -88,8 +88,10 @@ Three settings keep the filter in the path:
   own boot start is a second way back, and the only one on Fire OS 6, which forgets
   the always-on setting at boot.
 
-On Fire OS 8 adb cannot write the app's folder, so the list goes to
-`/sdcard/Android/media/` and you select it in the app once.
+On Fire OS 8 adb cannot write the app's folder, so `dnsfilter.sh` tries
+`adb restore` first, then types the settings into personalDNSfilter's own editor
+over adb when the backup service is off, and only falls back to pushing the list
+to `/sdcard/Android/media/` for one manual step if both fail.
 
 ## 5. The home screen
 

@@ -8,8 +8,8 @@ run commands on it, without root and without opening the case?
 | **Fire OS 5** (Android 5.1, e.g. Fire TV Stick 2nd gen) | no, `pm disable-user` is refused | no, the launcher needs Android 7.1 | yes, privacy settings work too | not supported: the scripts stop on it (issue #42) |
 | **Fire OS 6** (2017–2018 devices) | yes, some are protected | yes, `Keeper` + usage stats | yes | tested on a Stick 4K (AFTMM); own lists in `data/fireos6/` |
 | **Fire OS 7** (Android 9) | yes, some are protected | yes, accessibility `Guard` | yes | **tested end to end, what this repo was built on** |
-| **Fire OS 8** (Android 11) | yes, protected list differs | yes, accessibility `Guard` (launcher 1.2 and later) | yes, with one step in the app | tested end to end on a Fire TV Edition television (AFTOLCBC82), plus four stick reports |
-| **Android TV / Google TV** (Sony, TCL, Philips, Hisense, Xiaomi, onn…) | yes, by hand with `pm disable-user` | yes, by hand: disable the stock launcher | yes, Private DNS or a local-VPN app | nine devices done by hand in the catalog; the scripts are Fire OS only |
+| **Fire OS 8** (Android 11) | yes, protected list differs | yes, accessibility `Guard` (launcher 1.2 and later) | yes (automated `adb restore` or editor typing, manual fallback) | tested end to end across Fire OS 8 TVs and sticks in the catalog |
+| **Android TV / Google TV** (Sony, TCL, Philips, Hisense, Xiaomi, onn…) | yes, by hand with `pm disable-user` | yes, by hand: disable the stock launcher | yes, Private DNS or a local-VPN app | 16 devices done by hand in the catalog; the scripts are Fire OS only |
 | **Samsung Tizen** | store apps only | no | no | a wall without root |
 | **LG webOS** | no | no | no | dev mode installs apps, nothing else |
 | **Roku TV** (TCL/Hisense/Sharp) | no | no | no | control API only |
@@ -82,8 +82,7 @@ Same shell, same `pm disable-user`, different targets.
 - A few China-market TCL sets refuse to install any third-party launcher at all.
 
 `data/androidtv/packages.txt` has the first entries verified on real hardware (an
-onn 4K Pro and a Philips 24NA), and `catalog/devices/androidtv-*.yaml` records
-nine devices. No script applies them yet: `debloat.sh` refuses anything that is
+onn 4K Pro and a Philips 24NA), and `catalog/devices/androidtv-*.yaml` records 16 devices. No script applies them yet: `debloat.sh` refuses anything that is
 not Fire OS, because a wrong list can remove the input switcher or the settings
 app. Build a list for your TV with `./scripts/discover.sh` and check each entry by
 hand.

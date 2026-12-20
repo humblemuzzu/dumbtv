@@ -6,7 +6,7 @@ A home screen for Fire TV that does one job: show your apps and your HDMI inputs
   <img src="../docs/assets/screens/home.png" alt="dumbtv home: a clock, an Apps row and an Inputs row" width="720">
 </p>
 
-- **144 KB.** Plain Java and Android views. No AndroidX, Kotlin, Compose, Play
+- **157 KB.** Plain Java and Android views. No AndroidX, Kotlin, Compose, Play
   Services or any other library.
 - **No network.** There is no `INTERNET` permission, so Android will not let it
   open a connection.
@@ -17,8 +17,8 @@ A home screen for Fire TV that does one job: show your apps and your HDMI inputs
   access and task order for the Keeper below, both limited to Android 8.1 and
   earlier. Check: `aapt2 dump permissions dumbtv-home.apk`.
 - **No ads, no recommended rows, no account, no analytics, no update checks.**
-- About 60–70 MB of memory with the home screen showing, about 37 MB while an app
-  plays (measured on a Fire TV Edition television with 1.4 GB of RAM).
+- About 70–80 MB of memory with the home screen showing (77.4 MB total, 2.1 MB
+  Java heap on an AFTGRO001 running 1.15), about 37 MB while an app plays.
 
 ## Install
 
@@ -541,7 +541,16 @@ up `home.conf`, then `adb uninstall tv.dumbtv.home`.
 
 ## Diagnostics
 
-Logcat has everything under the tag `dumbtvtest`. For problems at boot, when the
+On Fire OS 7 and 8, `Guard` logs window events and state under the tag `dumbtv`
+and keeps its last 40 timestamped lines in memory so they survive logcat
+wraparound:
+
+```sh
+adb logcat -d -s dumbtv
+adb shell dumpsys activity service tv.dumbtv.home/.Guard
+```
+
+On Fire OS 6, logcat uses the tag `dumbtvtest`. For problems at boot, when the
 log has rotated by the time you can read it, the Keeper can also write a file that
 survives reboots:
 
@@ -574,19 +583,41 @@ Delete both to stop.
 | `src/.../Recent.java` | when each app was last opened, for App order › Recently used |
 | `src/.../Hero.java` | the library banner: cross-fade, slow zoom, ◀ ▶ and OK |
 | `src/.../Library.java` | reads `library/library.conf` and opens a title in its app |
-| `src/.../ArtView.java` | Art mode: `art/` and `art.txt`, the 4K SurfaceView, the fade and the caption |
+| `src/.../AfterglowTile.java` | draws Afterglow app tiles using local brand colors |
+| `src/.../Aurora.java` | animated aurora background behind the rows |
+| `src/.../AuroraPalette.java` | color math for the aurora background, host-testable |
+| `src/.../Backdrop.java` | loops `background.mp4` behind the rows |
+| `src/.../BrandColors.java` | local brand-color lookup table for Afterglow tiles |
+| `src/.../Filter.java` | wakes `personalDNSfilter` on HOME, boot and a 15-minute alarm |
+| `src/.../FireSettings.java` | section list for Fire OS 6 and older Fire OS 7 TVs (#77) |
+| `src/.../GridGeometry.java` | column and spacing math for the grid, host-testable |
+| `src/.../HomeRetry.java` | throttle/retry logic for rapid HOME bursts, host-testable |
+| `src/.../Meter.java` | optional free-memory readout and used-RAM warning bar |
+| `src/.../OwnWindow.java` | decides which own window events mean Amazon's home is gone |
+| `src/.../ScreenHold.java` | optional minimum screen-awake timer while Home is resumed |
+| `src/.../SettingsPage.java` | Fire OS 7 launcher version cutoff check for #77 |
+| `src/.../Text.java` | resolves Options labels from localized `strings.xml` |
+| `src/.../ArtView.java` | Art mode: `art/` and `art.txt`, the 4K SurfaceView, fade, caption, clock and interval |
 | `src/.../ArtScreen.java` | Art mode from the Art button |
 | `src/.../ArtDream.java` | Art mode as the screensaver |
 | `src/.../BootReceiver.java` | restarts the Keeper after a boot or an update |
-| `build.sh` | aapt2, javac, d8, zipalign, apksigner |
+| `build.sh` | aapt2, javac, d8, zipalign, apksigner (generates `BuildInfo.java`) |
 | `install.sh` | download and checksum (or `--build`), install, HOME hook, `--undo` |
 | `version.env` | the version and the release's SHA-256, read by the three scripts |
 | `release-check.sh` | checks that the version, the built APK and the GitHub release agree |
+| `tests/ArtTest.java` | Art mode `art.txt`, clock and interval tests, run by CI |
+| `tests/AuroraPaletteTest.java` | aurora color math tests, run by CI |
 | `tests/FocusColorTest.java` | host-side test for `FocusColor`, run by CI |
+| `tests/GridGeometryTest.java` | grid column and spacing tests, run by CI |
+| `tests/HomeRetryTest.java` | HOME burst retry state machine tests, run by CI |
+| `tests/MeterTest.java` | memory meter formatting and low-RAM tests, run by CI |
+| `tests/OwnWindowTest.java` | Guard own-window filtering tests, run by CI |
 | `tests/RecentTest.java` | host-side test for the Recently used order, run by CI |
+| `tests/ScreenHoldTest.java` | minimum screen-awake timer tests, run by CI |
+| `tests/SettingsPageTest.java` | Fire OS 7 Settings cutoff tests, run by CI |
 | `tests/LibraryTest.java` | host-side test for `library.conf` parsing, run by CI |
 | `tests/ConfigTest.java` | file import and failed-write recovery tests, run by CI |
-| `tests/AppSectionsTest.java` | pinned and All apps selection tests, run by CI |
+| `tests/AppSectionsTest.java` | pinned, All apps and `isWide` banner tests, run by CI |
 | `tests/IconMatchTest.java` | host-side test for the icon pack text rules, run by CI |
 
 ## Releasing

@@ -166,13 +166,16 @@ pictures in a folder outside the repository, never in a commit, and run
 
 ```
 ok         softwareupdates.amazon.com   blocked
+ok         arcus.amazon.com             blocked
 ok         www.youtube.com              resolves
 ok home bound, front is tv.dumbtv.home/.Home
-packages 51 disabled
+packages 55 disabled
 ok settings 13 privacy settings as set
 ok data-saver on
-ok filter 416 entries
+ok launcher installed 1.15
+ok filter 417 entries
 ok vpn dnsfilter.android
+ok alarm min_futurity=0
 all checks passed
 ```
 
@@ -187,7 +190,10 @@ path. Use the table below; do not disable more packages.
 | Amazon's home shows for ~5 s before dumbtv home | `./scripts/launcher.sh -y` (an update reset the alarm setting) |
 | `verify.sh` warns `enabled again` or `back to Amazon's values` | an update undid part of the cleanup: `./scripts/debloat.sh -y` |
 | `verify.sh` warns `off, but the TV needs them` (Prime Video gone, phone app will not pair) | an older dumbtv disabled them: `./scripts/debloat.sh -y` |
-| The TV wakes from standby on Amazon's home | `./scripts/launcher.sh -y` (dumbtv home 1.10 and later stay in front) |
+| The TV wakes from standby on Amazon's home | `./scripts/launcher.sh -y` (dumbtv home 1.14 and later recover unseen wakes and keep a 40-line Guard log: `adb shell dumpsys activity service tv.dumbtv.home/.Guard`) |
+| Appstore tile does nothing on newer Fire OS 8 | `./scripts/launcher.sh -y` (1.15 falls back to Amazon's `l_apps` node with Guard paused) |
+| YouTube fails to play above 1080p on Fire OS 8 | update the repo and run `./scripts/dnsfilter.sh -y` (`arcus-uswest.amazon.com` is no longer blocked) |
+| Apple TV or HBO Max will not open from Amazon's home (`LAUNCHER=0`) | `./scripts/debloat.sh -y` or `adb shell pm enable --user 0 com.amazon.tv.developer.dataservice` (`cleanup_list` keeps it on when `LAUNCHER=0`) |
 | `verify.sh` warns `data-saver off` | `./scripts/lockdown.sh -y` |
 | `dnsfilter.sh` says the tracker list "does not look right" | the download was an error page or cut short; nothing was pushed. Run it again later |
 | Nothing is blocked, but the filter is running | reboot the TV |
@@ -232,9 +238,10 @@ and prints the pull-request commands.
 ## Working on the code
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the checks to run before a pull request. In
-short: `python3 tests/run.py`, `python3 catalog/validate.py`, and `bash -n` on every
-script. The tests run the scripts against a pretend TV (`tests/fake_tv.py`) and
-never touch a real one.
+short: `python3 tests/run.py`, `python3 catalog/validate.py`, `bash -n` on every
+script, `./launcher/release-check.sh --manifest`, and the host Java tests listed in
+`.github/workflows/validate.yml` when touching `launcher/`. The tests run the
+scripts against a pretend TV (`tests/fake_tv.py`) and never touch a real one.
 
 Keep offline tests fast and parallel-safe (`tests/test_hygiene.py` and `tests/run.py`
 enforce this):
