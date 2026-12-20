@@ -84,6 +84,11 @@ class BlocklistTest(unittest.TestCase):
         self.assertIn("device-messaging-na.amazon.com", hosts)
         self.assertIn("api.amazonalexa.com", hosts)
 
+    def test_arcus_uswest_is_not_blocked(self):
+        hosts = lib("compose_blocklist", PRIME="1", ALEXA="1")
+        self.assertNotIn("arcus-uswest.amazon.com", hosts)
+        self.assertIn("arcus.amazon.com", hosts)
+
     def test_verify_expects_only_what_was_blocked(self):
         default = lib("expected_blocked", PRIME="1", ALEXA="1")
         self.assertNotIn("api.amazonalexa.com", default)

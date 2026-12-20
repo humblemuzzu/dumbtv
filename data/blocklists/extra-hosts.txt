@@ -23,7 +23,8 @@ amzdigitaldownloads.edgesuite.net
 device-messaging-na.amazon.com
 
 # device telemetry and registration
-arcus-uswest.amazon.com
+# arcus-uswest.amazon.com is NOT blocked: it serves general Arcus remote config, and
+# blocking it stops native YouTube from playing above 1080p on Fire OS 8 (#264).
 arcus.amazon.com
 device-metrics-us.amazon.com
 device-metrics-us-2.amazon.com

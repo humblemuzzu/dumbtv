@@ -325,6 +325,12 @@ A host it needs is blocked. Remove that exact host from
 needs its video CDN and Amazon's push service: answer yes to Prime in
 `configure.sh` (`PRIME=1`, the default) and both stay reachable.
 
+### YouTube fails to play above 1080p
+
+On Fire OS 8, blocking `arcus-uswest.amazon.com` stops the native YouTube app from
+playing resolutions above 1080p after its cache is cleared (#264). Older block lists
+included it. Update this repository and run `./scripts/dnsfilter.sh -y`.
+
 ### Hulu or another Appstore app says you are signed out of the Appstore
 
 Signing back in fails too. Apps bought or licensed through the Amazon Appstore
@@ -401,6 +407,20 @@ filter carries DNS alone, so Prime decides there is no connection. With `PRIME=1
 Fire OS 6; their lookups go to the router instead. Run `./scripts/dnsfilter.sh -y` again
 to apply it on a TV set up with an older version. Another app with the same symptom
 can be added to `androidAppWhiteList` the same way.
+
+### Apple TV or HBO Max will not open from Amazon's home screen
+
+The tile shows the loading screen and returns to Amazon's home, though `adb shell am start`
+opens the app (#269). On builds where `com.amazon.tv.developer.dataservice` stops when
+disabled, Amazon's home screen never gets its deep-link callback
+(`FireTvDeeplinkCallbackReceiver`). With `LAUNCHER=0`, `debloat.sh` now leaves it enabled.
+On a TV set up with an older version (or if you open those apps from **Options › Open
+Amazon's home screen** with `LAUNCHER=1`), re-enable it and add it to `KEEP_APPS`:
+
+```sh
+adb shell pm enable --user 0 com.amazon.tv.developer.dataservice
+./scripts/configure.sh --keep com.amazon.tv.developer.dataservice
+```
 
 ### The Fire TV phone app will not connect
 

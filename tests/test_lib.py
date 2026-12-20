@@ -252,5 +252,14 @@ class SupportedFireOsTest(unittest.TestCase):
         self.assertEqual(result.stdout.strip(), "exact", result.stderr)
 
 
+class CleanupListTest(unittest.TestCase):
+    def test_developer_dataservice_follows_launcher_choice(self):
+        with_home = lib("cleanup_list", {"SDK": "28", "LAUNCHER": "1", "ALEXA": "1"}).stdout.split()
+        amazon_home = lib("cleanup_list", {"SDK": "28", "LAUNCHER": "0", "ALEXA": "1"}).stdout.split()
+        self.assertIn("com.amazon.tv.developer.dataservice", with_home)
+        self.assertNotIn("com.amazon.tv.developer.dataservice", amazon_home)
+        self.assertIn("com.amazon.ceviche", amazon_home)
+
+
 if __name__ == "__main__":
     unittest.main()

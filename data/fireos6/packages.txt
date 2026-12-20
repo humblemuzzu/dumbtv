@@ -20,7 +20,7 @@ com.amazon.tv.website_launcher         # promo web pages
 com.amznfuse.operatorredirection       # fire os 6: telco partner redirection
 
 # --- tracking what you watch ---
-com.amazon.hedwig                      # watch time and engagement
+com.amazon.hedwig                      # Fire TV Channels / News by Fire TV (ad-funded channels row)
 
 # --- telemetry, logging, crash reporting ---
 com.amazon.tv.fw.metrics

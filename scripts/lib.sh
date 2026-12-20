@@ -45,9 +45,15 @@ load_conf() {
 }
 
 # What debloat.sh disables: the ads and tracking list, plus Alexa only with ALEXA=0.
+# With LAUNCHER=0, Amazon's home screen routes some apps (Apple TV, HBO Max) through
+# com.amazon.tv.developer.dataservice's FireTvDeeplinkCallbackReceiver (#269).
 cleanup_list() {
-  list_of "$(fos packages.txt)" | awk '{print $1}'
-  if [[ $ALEXA == 0 ]]; then list_of "$(fos alexa.txt)" | awk '{print $1}'; fi
+  {
+    list_of "$(fos packages.txt)" | awk '{print $1}'
+    if [[ $ALEXA == 0 ]]; then list_of "$(fos alexa.txt)" | awk '{print $1}'; fi
+  } | if [[ $LAUNCHER == 0 ]]; then
+    grep -vx 'com.amazon.tv.developer.dataservice' || true
+  else cat; fi
 }
 
 # The DNS filter's list: the downloaded tracker feed $1 plus this repo's hosts.
