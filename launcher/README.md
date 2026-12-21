@@ -94,6 +94,13 @@ Icons are loaded at the highest density the app ships, so they stay sharp at til
 
 At the bottom of Preferences, a read-only **Build information** box shows the installed APK's version, Git branch and commit, clean/dirty working-tree state, UTC build date, minimum SDK, and the current device's manufacturer and model. The device is read from Android at runtime; the other values are captured by `build.sh`.
 
+The home and Art mode clocks hide the time and date while the TV's system clock is
+earlier than the installed APK's build time, as can happen just after a power-off
+boot. They reappear when the system clock catches up, including after a time change.
+Offline, they stay hidden while the clock remains before the build time. This is
+only a lower-bound check: it cannot detect an incorrect time after the build date
+or guarantee that the system clock has synchronized.
+
 **All apps** is optional. Turn on Apps › All apps section to keep the current Apps section as **Pinned apps** and add **All apps** below it, in either rows or grid layout. The full list includes unpinned apps and apps without TV banners; apps with no launcher entry are not listed. Hold OK or press Menu on an app there to Pin or Unpin it, Rename it, or open App info. The full list stays alphabetical; your custom or recently-used order applies to pinned apps only. Apps › Pinned apps still selects those pins. Turning the section off preserves them.
 
 Up and down move between nonempty sections and remember a separate focused tile
