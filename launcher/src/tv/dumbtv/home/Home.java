@@ -1324,6 +1324,10 @@ public final class Home extends Activity {
     private void tick() {
         boolean h24 = Config.hours24(cfg.get(Config.CLOCK), DateFormat.is24HourFormat(this));
         Date now = new Date();
+        int visibility = ClockVisibility.show(now.getTime(), BuildInfo.BUILT_AT)
+                ? View.VISIBLE : View.INVISIBLE;
+        clock.setVisibility(visibility);
+        date.setVisibility(visibility);
         if (h24) {
             clock.setText(DateFormat.format("HH:mm", now));
         } else {
