@@ -133,4 +133,4 @@ note "$n pushed"
 } > "$WORK/home.conf"
 "$ADB" -s "$SERIAL" push "$WORK/home.conf" "$DIR/home.conf" >/dev/null || die "push of home.conf failed"
 dev "am start -n $PKG/.Home" >/dev/null 2>&1
-note "done: Options › Next wallpaper steps through them"
+note "done: Options › Appearance › Next wallpaper steps through them"

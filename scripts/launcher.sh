@@ -25,7 +25,7 @@ if [[ $SDK -lt 28 ]]; then
 else
   note "take over HOME: accessibility service + alarm min_futurity=0"
 fi
-note "Amazon's launcher stays installed: hold HOME for Fire OS's menu, or Options > Open Amazon's home screen"
+note "Amazon's launcher stays installed: hold HOME for Fire OS's menu, or Options > Preferences > Open Amazon home screen"
 if [[ $DRY_RUN == 1 ]]; then
   note "[dry-run] ADB=$ADB ADB_SERIAL=$SERIAL launcher/install.sh"
   exit 0

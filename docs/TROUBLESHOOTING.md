@@ -109,14 +109,14 @@ That is Android's `FallbackHome` while the system starts. Nothing is broken.
 
 On Fire TV Edition televisions Amazon's Live TV app holds the display while it
 closes. Nothing outside that app can shorten it. Open inputs with the launcher's
-own screen instead (Options › Open inputs with › Automatic or dumbtv home): it
-releases the picture about 0.4 s after HOME.
+own screen instead (Options › Inputs › Open inputs with › Automatic or dumbtv
+home): it releases the picture about 0.4 s after HOME.
 
 ### An HDMI tile opens Live TV settings instead of the input
 
 Amazon's Live TV app claims every input and then shows its settings or a channel
-scan. Set Options › Open inputs with › **Automatic** (the default from launcher
-1.2), which uses the launcher's own input screen when that happens.
+scan. Set Options › Inputs › Open inputs with › **Automatic** (the default from
+launcher 1.2), which uses the launcher's own input screen when that happens.
 
 ### "Open inputs with: The TV's app" still opens the built-in screen
 
@@ -414,8 +414,8 @@ The tile shows the loading screen and returns to Amazon's home, though `adb shel
 opens the app (#269). On builds where `com.amazon.tv.developer.dataservice` stops when
 disabled, Amazon's home screen never gets its deep-link callback
 (`FireTvDeeplinkCallbackReceiver`). With `LAUNCHER=0`, `debloat.sh` now leaves it enabled.
-On a TV set up with an older version (or if you open those apps from **Options › Open
-Amazon's home screen** with `LAUNCHER=1`), re-enable it and add it to `KEEP_APPS`:
+On a TV set up with an older version (or if you open those apps from **Options › Preferences ›
+Open Amazon home screen** with `LAUNCHER=1`), re-enable it and add it to `KEEP_APPS`:
 
 ```sh
 adb shell pm enable --user 0 com.amazon.tv.developer.dataservice
