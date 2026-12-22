@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.FileUriExposedException;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -121,7 +122,7 @@ final class Library {
                     c.startActivity(view.addFlags(flags));
                     Recent.opened(c, e.pkg);
                     return;
-                } catch (ActivityNotFoundException | SecurityException ignored) {
+                } catch (ActivityNotFoundException | SecurityException | FileUriExposedException ignored) {
                     // falls back to the app itself
                 }
             }
