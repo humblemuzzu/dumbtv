@@ -113,7 +113,9 @@ public final class Options extends Activity {
 
         addSection(lists[APPEARANCE], R.string.choice_layout);
         addChoices(APPEARANCE, Config.POSITION, Config.ACCENT, Config.CHIPS, Config.LIBRARY);
-        addHelp(APPEARANCE, getString(R.string.help_library, Library.FILE, media + Library.DIR + "/"));
+        // As scripts/library.sh: the settings folder is read first, but adb cannot write it on Fire OS 8.
+        addHelp(APPEARANCE, getString(R.string.help_library, Library.FILE,
+                (Build.VERSION.SDK_INT < 30 ? cfg.dir + "/" : media) + Library.DIR + "/"));
         addChoices(APPEARANCE, Config.ART, Config.ART_CLOCK, Config.ART_EVERY, Config.RESTART, Config.MEMORY);
         addSection(lists[APPEARANCE], R.string.choice_background);
         addBackground(lists[APPEARANCE], media);
