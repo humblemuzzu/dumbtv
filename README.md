@@ -169,7 +169,7 @@ every model with its menu paths and quirks.
 | [Fire TV Stick 4K, 1st gen (AFTMM)](catalog/devices/fireos-amazon-aftmm.yaml) | 6.7 | tested | [@niz-coder](https://github.com/niz-coder), [@JonnyTech](https://github.com/JonnyTech), [@happyed19](https://github.com/happyed19) |
 | [Fire TV Stick 4K, 1st gen (AFTMM), NS6711](catalog/devices/fireos-amazon-aftmm-ns6711.yaml) | 6.7 | tested | [@chz007](https://github.com/chz007) |
 | [Insignia Fire TV Edition (AFTEAMR311)](catalog/devices/fireos-insignia-afteamr311.yaml) | 6.7 | tested | [@gtalusan](https://github.com/gtalusan) |
-| [Toshiba 50LF621U19, 55LF711U20 Fire TV Edition (AFTKMST12)](catalog/devices/fireos-toshiba-aftkmst12.yaml) | 6.7 | tested | [@ryanlucht](https://github.com/ryanlucht), [@zekesax](https://github.com/zekesax) |
+| [Toshiba 50LF621U19, 55LF621U19, 55LF711U20 Fire TV Edition (AFTKMST12)](catalog/devices/fireos-toshiba-aftkmst12.yaml) | 6.7 | tested | [@ryanlucht](https://github.com/ryanlucht), [@zekesax](https://github.com/zekesax), [@moultonpoint](https://github.com/moultonpoint) |
 | [Insignia NS-43DF710NA19 Fire TV Edition (AFTJMST12)](catalog/devices/fireos-insignia-aftjmst12.yaml) | 6.7 | tested | [@Muffy0906](https://github.com/Muffy0906) |
 | [Onida Fire TV Edition (AFTLE)](catalog/devices/fireos-onida-aftle.yaml) | 6.7 | tested | [@Sj2594](https://github.com/Sj2594) |
 | [Fire TV, 3rd gen (AFTN)](catalog/devices/fireos-amazon-aftn.yaml) | 6.2 | tested | [@adi-c](https://github.com/adi-c) |
