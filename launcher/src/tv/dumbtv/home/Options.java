@@ -308,10 +308,9 @@ public final class Options extends Activity {
         boolean vertical = key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN;
         View focus = getCurrentFocus();
         if (tabs[selected] != null && tabs[selected] == focus) {
-            // The rows are on the left of the categories in a right-to-left language.
-            int inward = tabs[selected].getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-                    ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
-            if (key == inward || key == KeyEvent.KEYCODE_DPAD_CENTER
+            if (key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_DPAD_CENTER
+                    // The rows are on the left of the categories in a right-to-left language.
+                    || key == KeyEvent.KEYCODE_DPAD_LEFT && focus.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
                     || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                 // Wait for release so a held entry key cannot edit the newly focused setting.
                 if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) enter();
