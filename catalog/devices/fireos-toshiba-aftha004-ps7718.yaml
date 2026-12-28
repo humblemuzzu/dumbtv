@@ -1,0 +1,31 @@
+id: fireos-toshiba-aftha004-ps7718
+title: "Toshiba Fire TV Edition (AFTHA004), PS7718.5826N"
+contributors:
+  - hersh-gupta
+platform: fireos
+status: tested
+tested_on: "PS7718.5826N"
+models:
+  - "AFTHA004 (Toshiba Fire TV Edition)"
+adb:
+  port: 5555
+  transport: wifi
+developer_mode: >-
+  Settings > Device & Software > About > click the device name 7 times, then back one menu > Developer Options > ADB debugging and USB debugging: ON
+ip_location: "Settings > Device & Software > About > Network"
+prompts:
+  - name: "Allow USB debugging?"
+    blocks_automation: true
+    fix: "tick Always allow from this computer and press Allow on the TV, then adb disconnect and adb connect again"
+data:
+  packages: data/fireos/packages.txt
+  protected: data/fireos/protected.txt
+  never_disable: data/fireos/never-disable.txt
+  user_apps: data/fireos/user-apps.txt
+quirks:
+  - "The owner saw a message that the TV could not connect to the remote, both before and after a reboot during the pass. The remote worked anyway, com.amazon.vizzini stayed enabled, and every button including voice works afterwards."
+  - "com.amazon.neo.minerva.logcat and com.amazon.device_remote_config_sync_service kept running after being disabled; debloat.sh cut their background work as designed."
+notes: "Fire OS 7.7.1.8. debloat, lockdown and dnsfilter with PRIME=1 ALEXA=1 LAUNCHER=0 DNSFILTER=1 YOUTUBE=0, run from Git Bash on Windows 11: debloat disabled 34, protected 0, suspect 0, absent 1 (perfcollection), nfc already off; 13 privacy settings, data saver on, filter 386 entries; verify.sh exited 0 with all checks passing (home, launcher and alarm skipped because of LAUNCHER=0). Amazon's home screen comes up after each reboot, and the streaming apps, Alexa and the remote work."
+verify:
+  blocked: data/blocklists/verify-blocked.txt
+  allowed: data/blocklists/verify-allowed.txt

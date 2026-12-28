@@ -169,7 +169,7 @@ every model with its menu paths and quirks.
 | [Fire TV Stick 4K, 1st gen (AFTMM)](catalog/devices/fireos-amazon-aftmm.yaml) | 6.7 | tested | [@niz-coder](https://github.com/niz-coder), [@JonnyTech](https://github.com/JonnyTech), [@happyed19](https://github.com/happyed19) |
 | [Fire TV Stick 4K, 1st gen (AFTMM), NS6711](catalog/devices/fireos-amazon-aftmm-ns6711.yaml) | 6.7 | tested | [@chz007](https://github.com/chz007) |
 | [Insignia Fire TV Edition (AFTEAMR311)](catalog/devices/fireos-insignia-afteamr311.yaml) | 6.7 | tested | [@gtalusan](https://github.com/gtalusan) |
-| [Toshiba 50LF621U19, 55LF711U20 Fire TV Edition (AFTKMST12)](catalog/devices/fireos-toshiba-aftkmst12.yaml) | 6.7 | tested | [@ryanlucht](https://github.com/ryanlucht), [@zekesax](https://github.com/zekesax) |
+| [Toshiba 50LF621U19, 55LF621U19, 55LF711U20 Fire TV Edition (AFTKMST12)](catalog/devices/fireos-toshiba-aftkmst12.yaml) | 6.7 | tested | [@ryanlucht](https://github.com/ryanlucht), [@zekesax](https://github.com/zekesax), [@moultonpoint](https://github.com/moultonpoint) |
 | [Insignia NS-43DF710NA19 Fire TV Edition (AFTJMST12)](catalog/devices/fireos-insignia-aftjmst12.yaml) | 6.7 | tested | [@Muffy0906](https://github.com/Muffy0906) |
 | [Onida Fire TV Edition (AFTLE)](catalog/devices/fireos-onida-aftle.yaml) | 6.7 | tested | [@Sj2594](https://github.com/Sj2594) |
 | [Fire TV, 3rd gen (AFTN)](catalog/devices/fireos-amazon-aftn.yaml) | 6.2 | tested | [@adi-c](https://github.com/adi-c) |
@@ -184,7 +184,9 @@ every model with its menu paths and quirks.
 | [Onida 43" Fire TV Edition (AFTGRO001)](catalog/devices/fireos-onida-aftgro001.yaml) | 7.7 | tested | [@humblemuzzu](https://github.com/humblemuzzu) |
 | [Fire TV Stick HD 2024, Stick Lite 2020 (AFTSS)](catalog/devices/fireos-amazon-aftss.yaml) | 7.7 | tested | [@RabeJonas](https://github.com/RabeJonas), [@Prathamesh913](https://github.com/Prathamesh913), [@arielvieira](https://github.com/arielvieira) |
 | [Hisense 55QD65NF (AFTHA004)](catalog/devices/fireos-hisense-aftha004.yaml) | 7.7 | tested | [@stedrow](https://github.com/stedrow) |
+| [Hisense 50QD65NF (AFTHA004), PS7718.5826N](catalog/devices/fireos-hisense-aftha004-ps7718.yaml) | 7.7 | tested | — |
 | [Toshiba Fire TV Edition (AFTHA004)](catalog/devices/fireos-toshiba-aftha004.yaml) | 7.7 | tested | [@jonhay](https://github.com/jonhay) |
+| [Toshiba Fire TV Edition (AFTHA004), PS7718.5826N](catalog/devices/fireos-toshiba-aftha004-ps7718.yaml) | 7.7 | tested | [@hersh-gupta](https://github.com/hersh-gupta) |
 | [Insignia Fire TV (AFTDCT31), PS7704.5024N](catalog/devices/fireos-insignia-aftdct31-ps7704.yaml) | 7.7 | tested | [@jonhay](https://github.com/jonhay) |
 | [Fire TV Stick HD 2024 (AFTSS), PS7717.5746N](catalog/devices/fireos-amazon-aftss-ps7717.yaml) | 7.7 | tested | [@GerritD](https://github.com/GerritD), [@cheanrod](https://github.com/cheanrod) |
 | [JVC LT-55CF890 Fire TV Edition (AFTSO001)](catalog/devices/fireos-jvc-aftso001.yaml) | 7.7 | tested | [@scantillion](https://github.com/scantillion) |

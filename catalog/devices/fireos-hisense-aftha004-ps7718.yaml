@@ -1,0 +1,27 @@
+id: fireos-hisense-aftha004-ps7718
+title: "Hisense 50QD65NF Fire TV Edition (AFTHA004), PS7718.5826N"
+platform: fireos
+status: tested
+tested_on: "PS7718.5826N"
+models:
+  - "Hisense 50QD65NF Fire TV (AFTHA004, codename hazel)"
+adb:
+  port: 5555
+  transport: wifi
+developer_mode: >-
+  Settings > Device & Software > About > click the device name 7 times, then Developer Options > ADB debugging: ON
+ip_location: "Settings > Device & Software > Network > About"
+prompts: []
+data:
+  packages: data/fireos/packages.txt
+  protected: data/fireos/protected.txt
+  never_disable: data/fireos/never-disable.txt
+  user_apps: data/fireos/user-apps.txt
+quirks:
+  - "Amazon pushed a newer /data copy of com.amazon.hedwig (2.0.3077.0_13027810) over the disabled system stub (1.0.11242.0_1300500), keeping it at enabled=3."
+  - "After a com.amazon.hedwig update and enable/disable churn, the antenna scan database emptied out and the stock launcher's Live tab fell back to a cached Watch Free marketing page. Re-scanning channels and a full power disconnect restored the EPG grid via am start -n com.amazon.tv.livetv/.GuideWrapperActivity (2.0.267979.0), though Amazon's Live tab kept serving the cached page."
+  - "dumpsys tv_input reported the tuner (ADTVInputService/HW16) with cable_connection_status=0 while scanning and receiving channels until a full physical power disconnect."
+notes: "Fire OS 7.7.1.8 (reported as 7.7.718 in issue #292, build PS7718.5826N). Debloated with packages and lockdown while keeping Amazon's home screen (LAUNCHER=0); verify.sh exited 0."
+verify:
+  blocked: data/blocklists/verify-blocked.txt
+  allowed: data/blocklists/verify-allowed.txt
