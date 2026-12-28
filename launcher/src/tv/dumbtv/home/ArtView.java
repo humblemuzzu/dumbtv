@@ -255,6 +255,13 @@ final class ArtView extends FrameLayout implements SurfaceHolder.Callback {
 
     private void clockText() {
         Date now = new Date();
+        if (!ClockVisibility.show(now.getTime(), BuildInfo.BUILT_AT)) {
+            clockTime = "";
+            clockHalf = "";
+            clockDay = "";
+            invalidate();
+            return;
+        }
         clockTime = DateFormat.format(hours24 ? "HH:mm" : "h:mm", now).toString();
         clockHalf = hours24 ? "" : " " + DateFormat.format("a", now);
         clockDay = withDate ? DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(),

@@ -60,8 +60,8 @@ Elsewhere the Settings button opens Amazon's settings page. On Fire OS 7, `com.a
 | Setting | Choices |
 |---|---|
 | Accent | white, blue, cyan, green, amber, red, pink, violet |
-| Tiles | small, medium, large |
-| Layout | rows, or a grid that wraps to as many columns as fit |
+| Tiles › Size | small, medium, large |
+| Tiles › Layout | rows, or a grid that wraps to as many columns as fit |
 | Home position | top (default), bottom: the clock, Options and Settings stay at the top and the rows (with the library banner) move down to the bottom edge, leaving the middle of the screen to the background. Rows that fill the screen anyway stay where they are and scroll as with top |
 | Apps › Order | your order, or recently used: the apps row re-sorts on each return home, newest first. It counts apps opened from dumbtv home, plus apps opened any other way (voice, another app) on Fire OS 6, where the launcher already has usage access. Apps never opened keep your order after the rest |
 | All apps section | hidden (default), visible: a separate alphabetical list of every launchable app below your pinned apps. Child lock hides this section |
@@ -93,6 +93,13 @@ Icons are loaded at the highest density the app ships, so they stay sharp at til
 **Apps › Pinned apps** selects the apps on the home screen. Apps without a TV banner, like the Appstore, start hidden; tick them to add them. **Apps › Restore defaults** resets order, names, picked icons and hidden tiles. **Inputs › Inputs to show** selects the input tiles. Under **Preferences**, **Export for adb** saves a copy of the settings and **Open Amazon home screen** returns to Amazon's launcher until you open an app.
 
 At the bottom of Preferences, a read-only **Build information** box shows the installed APK's version, Git branch and commit, clean/dirty working-tree state, UTC build date, minimum SDK, and the current device's manufacturer and model. The device is read from Android at runtime; the other values are captured by `build.sh`.
+
+The home and Art mode clocks hide the time and date while the TV's system clock is
+earlier than the installed APK's build time, as can happen just after a power-off
+boot. They reappear when the system clock catches up, including after a time change.
+Offline, they stay hidden while the clock remains before the build time. This is
+only a lower-bound check: it cannot detect an incorrect time after the build date
+or guarantee that the system clock has synchronized.
 
 **All apps** is optional. Turn on Apps › All apps section to keep the current Apps section as **Pinned apps** and add **All apps** below it, in either rows or grid layout. The full list includes unpinned apps and apps without TV banners; apps with no launcher entry are not listed. Hold OK or press Menu on an app there to Pin or Unpin it, Rename it, or open App info. The full list stays alphabetical; your custom or recently-used order applies to pinned apps only. Apps › Pinned apps still selects those pins. Turning the section off preserves them.
 

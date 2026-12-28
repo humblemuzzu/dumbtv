@@ -50,6 +50,7 @@ jobs:
           javac --release 8 -Xlint:all -Werror -d /tmp/host \
             launcher/src/tv/dumbtv/home/HomeRetry.java launcher/tests/HomeRetryTest.java \
             launcher/src/tv/dumbtv/home/ScreenHold.java launcher/tests/ScreenHoldTest.java \
+            launcher/src/tv/dumbtv/home/ClockVisibility.java launcher/tests/ClockVisibilityTest.java \
             launcher/src/tv/dumbtv/home/BackgroundModes.java launcher/tests/BackgroundModesTest.java \
             launcher/src/tv/dumbtv/home/OwnWindow.java launcher/tests/OwnWindowTest.java \
             launcher/src/tv/dumbtv/home/SettingsPage.java launcher/tests/SettingsPageTest.java \
@@ -63,6 +64,7 @@ jobs:
             launcher/src/tv/dumbtv/home/Item.java launcher/src/tv/dumbtv/home/Recent.java \
             launcher/src/tv/dumbtv/home/Catalog.java launcher/tests/AppSectionsTest.java
           javac -d /tmp/host -cp "/tmp/host:$jar" \
+            launcher/tests/stubs/tv/dumbtv/home/BuildInfo.java \
             launcher/src/tv/dumbtv/home/FocusColor.java launcher/src/tv/dumbtv/home/Config.java \
             launcher/src/tv/dumbtv/home/Library.java launcher/src/tv/dumbtv/home/Recent.java \
             launcher/src/tv/dumbtv/home/Ui.java launcher/src/tv/dumbtv/home/Meter.java \
@@ -70,7 +72,7 @@ jobs:
             launcher/tests/FocusColorTest.java launcher/tests/RecentTest.java \
             launcher/tests/MeterTest.java launcher/tests/LibraryTest.java launcher/tests/ArtTest.java
           pids=()
-          for t in HomeRetryTest ScreenHoldTest BackgroundModesTest OwnWindowTest SettingsPageTest GridGeometryTest IconMatchTest AuroraPaletteTest; do
+          for t in HomeRetryTest ScreenHoldTest ClockVisibilityTest BackgroundModesTest OwnWindowTest SettingsPageTest GridGeometryTest IconMatchTest AuroraPaletteTest; do
             java -cp /tmp/host "tv.dumbtv.home.$t" &
             pids+=($!)
           done

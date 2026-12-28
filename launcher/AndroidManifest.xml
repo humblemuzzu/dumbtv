@@ -22,7 +22,7 @@
         android:banner="@drawable/banner"
         android:theme="@style/Home"
         android:allowBackup="false"
-        android:supportsRtl="true">
+        android:supportsRtl="false">
 
         <activity
             android:name=".Home"
