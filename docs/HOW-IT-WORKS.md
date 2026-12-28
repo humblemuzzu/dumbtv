@@ -147,8 +147,8 @@ Amazon's home on purpose.
 An input tile hands Android's passthrough URI to the TV's own app, unless that app
 is Amazon's Live TV, which claims every input and then shows its settings. In that
 case the launcher shows the input itself with Android's public `TvView`: it asks
-the TV's input service for a session and gives it the screen. Options › Open inputs
-with chooses between the two; **Automatic** is the default.
+the TV's input service for a session and gives it the screen. Options › Inputs › Open
+inputs with chooses between the two; **Automatic** is the default.
 
 ## Not used, and why
 
