@@ -1,0 +1,39 @@
+id: androidtv-sony-bravia-4k-ae2
+title: "Sony BRAVIA 4K AE2"
+contributors:
+  - glhrmv
+platform: androidtv
+status: partial
+tested_on: "BRAVIA_AE2_EU-user 14 UKN4.250422.001 603100 release-keys"
+models:
+  - "BRAVIA 7"
+  - "BRAVIA 4K AE2 (BRAVIA_AE2)"
+adb:
+  transport: wifi
+  first_connection_prompt: "Wireless debugging uses a random port, not 5555: pair with the code and port in the pairing popup, then adb connect to the IP address & Port on the Wireless debugging screen"
+developer_mode: >-
+  Settings > System > About > Android TV OS build (press OK 7 times), then Settings > System > Developer options > USB debugging ON and Wireless debugging ON (Wireless debugging needs the TV on Wi-Fi)
+ip_location: "Settings > Network & Internet > the connected network"
+prompts:
+  - name: "Wireless debugging pairing code"
+    blocks_automation: true
+    fix: "Developer options > Wireless debugging > Pair device with pairing code; run adb pair against the popup's port with its code while the popup is open, then adb connect to the port on the main Wireless debugging screen (a different port)"
+data:
+  packages: data/androidtv/packages.txt
+  protected: data/androidtv/protected.txt
+  never_disable: data/androidtv/never-disable.txt
+  user_apps: data/androidtv/user-apps.txt
+quirks:
+  - "USB debugging alone does not open TCP 5555 on this set: adb connect to 5555 is refused. Use Wireless debugging."
+  - "Wireless debugging switches itself straight back off while the TV is on Ethernet; it stays on once the TV is on Wi-Fi."
+  - "Wireless debugging is off again after the TV restarts, with a new random port; turn it back on and pair again with a fresh code."
+  - "discover.sh flags 0 of 314 packages: no Sony or Google package name contains ads/telemetry words, so candidates have to be reviewed by hand."
+  - "Samba TV (ACR): tv.samba.ssm and tv.samba.ssm.ui disabled with pm disable-user; no crashes, HDMI inputs, Sony settings and streaming apps worked as before."
+  - "com.sonyericsson.idd.agent (Sony usage data) disabled with no crashes; the native vendor daemons iddd and idd-logreader keep running and were left alone."
+  - "Private DNS (settings global private_dns_mode hostname, private_dns_specifier dns.adguard-dns.com) validated and blocked ad hosts while streaming apps still resolved."
+  - "SmartTube installed with adb install -r without a Play Protect prompt; the stock app com.google.android.youtube.tv was disabled by hand, since scripts/youtube.sh only knows the Fire OS package."
+  - "Sony's AirPlay app (com.sony.dtv.airplayapp) holds only a PARTIAL_WAKE_LOCK, so Settings > System > Power & energy > Turn off when inactive sleeps the TV during AirPlay music (mLastSleepReason=timeout). Raise that timer; it is not caused by anything disabled here."
+notes: "Android 14 Bravia 7: Private DNS, Samba TV and Sony's usage agent disabled, SmartTube replacing YouTube, all by hand; launcher untouched and the Fire OS scripts (verify.sh) not run."
+verify:
+  blocked: data/blocklists/verify-blocked.txt
+  allowed: data/blocklists/verify-allowed.txt
