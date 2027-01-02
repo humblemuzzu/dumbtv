@@ -24,9 +24,9 @@ data:
   user_apps: data/fireos/user-apps.txt
 quirks:
   - "ADB debugging had to be disabled and re-enabled after every reboot before ADB would reconnect"
-  - "all.sh stalled at \"rebooting the TV\" after the first reboot when run from Git Bash on Windows, so the remaining scripts were run individually"
+  - "all.sh stalled at \"rebooting the TV\" after the first reboot when run from Git Bash on Windows"
   - "com.amazon.neo.minerva.logcat and com.amazon.tv.developer.dataservice were still running after they were disabled; debloat.sh logged both as starved (background ops turned off and metered data blocked), and both processes were still running when checked later"
-notes: "Full pass from Windows with Git Bash, options PRIME=1 ALEXA=1 LAUNCHER=1 DNSFILTER=1 SYSTEM_DNS=0 YOUTUBE=0 FILTER_AUTOSTART=1 FILTER_ALWAYS_ON=1, with KEEP_APPS and REMOVE_EXTRA empty. debloat.txt records 32 disabled, no protected or suspect entries, and the 2 starved packages above; 5 packages from the Fire OS list are not on this TV (com.amazon.shoptv.firetv.client, com.amazon.tv.fw.metrics, com.amazon.perfcollection, com.amazon.tigris, com.android.nfc). personalDNSfilter 1.50.61.3 and dumbtv home 1.16 are installed; SmartTube is not (YOUTUBE=0). verify.sh exited 0: all checks passed, 32 disabled, HOME lands on dumbtv home, the DNS filter VPN is up, and data saver is on. Freely live TV works."
+notes: "Run from Windows with Git Bash, options PRIME=1 ALEXA=1 LAUNCHER=1 DNSFILTER=1 SYSTEM_DNS=0 YOUTUBE=0 FILTER_AUTOSTART=1 FILTER_ALWAYS_ON=1, with KEEP_APPS and REMOVE_EXTRA empty. debloat.txt records 32 disabled, no protected or suspect entries, and the 2 starved packages above; 5 packages from the Fire OS list are not on this TV (com.amazon.shoptv.firetv.client, com.amazon.tv.fw.metrics, com.amazon.perfcollection, com.amazon.tigris, com.android.nfc). personalDNSfilter 1.50.61.3 and dumbtv home 1.16 are installed; SmartTube is not (YOUTUBE=0). verify.sh exited 0: all checks passed, 32 disabled, HOME lands on dumbtv home, the DNS filter VPN is up, and data saver is on. Freely live TV works."
 verify:
   blocked: data/blocklists/verify-blocked.txt
   allowed: data/blocklists/verify-allowed.txt
